@@ -162,6 +162,12 @@ Plan: `plan.md` · Spec: `../SPEC.md`
 ### Checkpoint: Complete
 - [ ] All spec success criteria met; no secrets in the repo; ready to publish.
 
-
-
-
+### Fork audit follow-ups (2026-12-02, `lycheebeng/Trip_hub` issues)
+- [x] #2 Geocoder failure no longer aborts an import; a not-found saved place fills in on re-import (`2c33687`, `a950676`).
+- [x] #3 Booking cost without a currency listed as unconverted, not dropped (`52ecaa4`).
+- [x] #4 One shared trip-ownership check (`44ab015`).
+- [x] #5 PDF parsing off the event loop; settings import at the top (`118678d`).
+- [x] Reviewed with `agent-skills:code-review-and-quality`; pushed to `origin/master` at `d0510fb` with user approval. Backend 198 passed / 3 opt-in skips; recorded eval unchanged.
+- [ ] #6 Ask about every borderline saved-place match: needs the user's choice of option.
+- [ ] #7 Starlette test-client deprecation: dependency change needs approval.
+- [ ] Enable GitHub Actions on the fork (user decision) and confirm CI green there.

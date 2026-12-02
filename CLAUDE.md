@@ -22,7 +22,7 @@ Several installed plugins overlap. Use exactly these:
 ## Rules
 
 - Regression test first for every fix; backend pytest/ruff/format/mypy, recorded eval gate (`python -m evals.run --recorded --check`) and frontend test/lint/build stay green.
-- Journal every meaningful task in `trip-hub/docs/JOURNAL.md` with **Skills used** (invoked vs reused; never infer past usage), and add a row to its summary table.
+- Journal every meaningful task: append the entry to the current month's file `trip-hub/docs/journal/YYYY-MM.md` (create it and link it from the index when a month starts) with **Skills used** (invoked vs reused; never infer past usage), and add a row to the summary table in `trip-hub/docs/JOURNAL.md`.
 - Ask before: schema migrations, dependency changes, CI changes, gold-label edits, deleting or reattaching legacy orphan rows.
 - One local commit per ticket with `Fixes #N`. Never push without explicit approval in the current conversation.
 - Issues live on the fork `lycheebeng/Trip_hub` (numbers restart at #1; older `#1-#9` refer to upstream `BengChee/AI-learning`).
