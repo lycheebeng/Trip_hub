@@ -3,7 +3,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from app.providers.nominatim import GeoCandidate, Geocoder
+from app.providers.nominatim import GeoCandidate, GeocodeError, Geocoder
 from app.schemas.place import PlaceCandidate
 
 # Candidates closer than this are the same place for our purposes (e.g. one station, two nodes).
@@ -72,7 +72,11 @@ async def geocode_place(
 ) -> GeocodedPlace:
     """Resolve one place. Ambiguity is flagged for review, never silently resolved."""
     query = _query(place, region)
-    found = await geocoder.search(query, country_code)
+    try:
+        found = await geocoder.search(query, country_code)
+    except GeocodeError as err:
+        # One failed lookup must not abort the import; the user can re-import this place later.
+        return GeocodedPlace(place=place, status="not_found", reason=str(err), query=query)
     resolved = _resolve(place, found, country_code, neighbours)
     return resolved.model_copy(update={"query": query})
 

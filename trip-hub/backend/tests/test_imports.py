@@ -13,7 +13,7 @@ from app.main import app
 from app.models.place import ImportRun, RunTraceStep
 from app.models.trip import Trip
 from app.providers.llm import LLMError, StructuredLLM
-from app.providers.nominatim import GeoCandidate
+from app.providers.nominatim import GeoCandidate, GeocodeError
 from app.seed import seed_demo
 
 
@@ -143,6 +143,42 @@ def test_failed_source_is_reported_not_fatal(client: TestClient, trip_id: int) -
     ).json()
     assert body["run"]["failed_sources"] == ["broken"]
     assert len(body["places"]) == 1
+
+
+class FailingForGeocoder(NamedGeocoder):
+    """Like NamedGeocoder, but the service fails for queries naming `failing`."""
+
+    def __init__(self, by_name: dict[str, list[GeoCandidate]], failing: str) -> None:
+        super().__init__(by_name)
+        self.failing = failing
+
+    async def search(self, query: str, country_code: str | None = None) -> list[GeoCandidate]:
+        if self.failing in query:
+            raise GeocodeError("Nominatim request failed: 429 Too Many Requests")
+        return await super().search(query, country_code)
+
+
+def test_failed_geocoder_lookup_marks_one_place_not_found_and_keeps_the_import(
+    client: TestClient, trip_id: int
+) -> None:
+    override(RoutedBackend({"one": [place("Eiffel Tower"), place("Central Station")]}), [])
+    app.dependency_overrides[get_geocoder] = lambda: FailingForGeocoder(
+        {"Eiffel Tower": [TOWER]}, failing="Central Station"
+    )
+
+    response = client.post(
+        f"/trips/{trip_id}/import", json={"sources": [{"label": "blog", "text": "one"}]}
+    )
+
+    assert response.status_code == 201
+    by_name = {p["name"]: p for p in response.json()["places"]}
+    assert by_name["Eiffel Tower"]["status"] == "ok"
+    assert by_name["Central Station"]["status"] == "not_found"
+    run_id = response.json()["run"]["id"]
+    steps = client.get(f"/trips/{trip_id}/runs/{run_id}/trace").json()["steps"]
+    [failed] = [s for s in steps if s["subject"] == "blog: Central Station"]
+    assert failed["output"]["outcome"] == "not_found"
+    assert "429 Too Many Requests" in failed["output"]["reason"]
 
 
 def test_import_unknown_trip_and_empty_sources(client: TestClient, trip_id: int) -> None:

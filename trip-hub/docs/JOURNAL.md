@@ -43,6 +43,7 @@ available or infer unverified historical usage.
 | 2026-12-01 | Journal skill tracking | Record actual skill usage per task; repository-only convention |
 | 2026-12-01 | Publication preparation | User authorized existing origin/master; separate implementation and documentation commits |
 | 2026-12-01 | Publication verification and compact handoff | Remote matches 3a852c1; all hosted CI jobs passed; preserve remaining approval gates |
+| 2026-12-02 | Geocoder failure no longer aborts an import (#2) | A failed lookup marks one place not found; the import, run and trace are still saved |
 
 ---
 
@@ -1671,3 +1672,42 @@ clean; recorded eval unchanged. Frontend 41 passed; lint/build clean. Native
 is left for the user to close.
 
 **Next step:** User review of #1.
+
+## [2026-12-02] Move to Claude Code; repo audit and fork tickets
+
+**Skills used:** Newly invoked in Claude Code: `ponytail:ponytail-audit` (whole-repo
+audit) and `mattpocock-skills:tdd` (regression-first loop). `coding-standards` from
+`.github/skills` applied manually as the tickets' standard. `to-tickets` is not
+installed in Claude Code; tickets were written with `gh` in the existing format.
+
+**What was done:** Cloned the repository into Claude Code. On this machine
+(Python 3.14, Node 26) the baseline was: backend 194 passed / 3 opt-in skips,
+ruff/mypy clean, recorded eval gate passed; frontend 41 passed, lint/build clean.
+The audit found one import-breaking bug, one silent money bug and four smaller
+items. The working repository is now the fork `lycheebeng/Trip_hub`; Issues were
+enabled on it with the user's approval, and parent #1 with tickets #2-#7 was
+created there. Fork ticket numbers restart at 1; earlier entries' #1-#9 refer to
+upstream `BengChee/AI-learning`. #6 (ask about every borderline match) and #7
+(test-client dependency) wait for the user's decision. GitHub CLI was installed
+per user with the user's approval.
+
+**Next step:** Fix #2-#5 regression-first, one local commit each; no push without
+approval.
+
+## [2026-12-02] Geocoder failure no longer aborts an import (#2)
+
+**Skills used:** Continued `mattpocock-skills:tdd`; `coding-standards` applied
+manually.
+
+**What was done:** Regression first: an API test with a geocoder that raises
+`GeocodeError` (simulated HTTP 429) for one place. Before the fix the whole
+import failed with the uncaught error after all model work, saving nothing.
+`geocode_place` now catches `GeocodeError` and returns that place as
+`not_found`, with the error as its reason and the query kept for the trace.
+The geocode cache stores only successful lookups, so a retry asks again.
+
+**Actual outcome:** Backend 195 passed / 3 opt-in skips; ruff/format/mypy clean;
+recorded eval unchanged.
+
+**Limits:** The failed place reads "not found" in the UI; the reason
+distinguishes a service failure from no results only in the run trace.
