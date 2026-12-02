@@ -209,8 +209,8 @@ See [demo reproduction](docs/architecture.md#demo-and-live-checks).
 [GitHub Actions](../.github/workflows/trip-hub-ci.yml) checks Python lint/format/
 types/tests, recorded eval, frontend lint/tests/build/audit/browser flow, a fresh
 Compose seed/cascade smoke, and Gitleaks. Actions are commit-pinned and use a
-read-only token. Hosted execution and branch-protection requirements must be
-confirmed after publication; local checks do not prove CI green.
+read-only token. On the fork, pushes to `master` run CI and the four jobs are required
+branch-protection checks; local checks do not prove CI green.
 
 ## Deliberate limits
 

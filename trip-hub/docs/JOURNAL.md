@@ -55,6 +55,7 @@ available or infer unverified historical usage.
 | 2026-12-02 | One saved place joined at most once per import (#8) | Best claim wins; a duplicate is better than a silently swallowed place |
 | 2026-12-02 | First CI run on the fork | Started manually; all four jobs green at 13d0315 |
 | 2026-12-03 | Branch protection on fork master | Require the four CI checks; admins bypass so direct pushes still work |
+| 2026-12-03 | Push-triggered CI confirmed | Owner confirmed workflows; push of 6185d47 ran CI on its own, all green |
 
 ## Entries
 

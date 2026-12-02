@@ -10,7 +10,7 @@ Local travel-planning showcase: merge itineraries, review/map places, compare ro
 - Check `git status -sb` for whether `master` is ahead of `origin/master`; every push needs explicit user approval.
 - Upstream spec-gap work (#1-#9 on `BengChee/AI-learning`) is complete; both original-spec gaps are closed.
 - Fork audit (issues on `lycheebeng/Trip_hub`, numbering restarts at #1): parent #1 open. Closed: #2 geocoder failure no longer aborts an import (plus follow-up: a not-found saved place fills in on re-import), #3 booking cost without currency listed as unconverted, #4 shared `get_owned_trip`, #5 PDF parsing off the event loop. Closed later: #7 test client on `httpx2` (approved dependency); #6 revised option A (see Decisions). #8 one saved place joined at most once per import (best claim wins). No fork tickets open except parent #1.
-- Fork CI: first run, started manually, green at `13d0315` (backend, frontend incl. browser e2e, Compose/PostgreSQL, Gitleaks): [run 46903292576](https://github.com/lycheebeng/Trip_hub/actions/runs/46903292576). Pushes, including `0ac27c8` on 2026-12-03, have not triggered it; the owner probably has to confirm workflows once in the fork's Actions tab (unverified). Until then start runs with `gh workflow run "Trip Hub CI" -R lycheebeng/Trip_hub --ref master`.
+- Fork CI: first run, started manually, green at `13d0315` (backend, frontend incl. browser e2e, Compose/PostgreSQL, Gitleaks): [run 46903292576](https://github.com/lycheebeng/Trip_hub/actions/runs/46903292576). After the owner confirmed workflows in the Actions tab (2026-12-03), the push of `6185d47` started CI on its own and all four jobs passed: [run 46935375781](https://github.com/lycheebeng/Trip_hub/actions/runs/46935375781).
 - Previous environment (Copilot machine, not present in this clone): native `dev.db` at migration 0011 with backups in Copilot session files; approved sample trip 2 (five Paris stops, two fictional bookings, EUR 690); 11 legacy orphan rows preserved. A fresh clone has no `dev.db`; create one with the README native setup.
 
 ## Decisions made
@@ -27,7 +27,7 @@ Local travel-planning showcase: merge itineraries, review/map places, compare ro
 - This clone (Python 3.14, Node 26), 2026-12-02 at `d0510fb`: backend 198 passed / 3 opt-in skips; ruff/format/mypy clean; recorded eval gate passed (extraction .972, geocode .868, merge .915, schema 1.000). Frontend 41 passed, lint/build clean (unchanged since the audit baseline).
 - Upstream [hosted CI 46483495432](https://github.com/BengChee/AI-learning/actions/runs/46483495432) at `3a852c1` passed all jobs. Fork CI green at `13d0315` (see Current state).
 - Earlier, on the previous environment: real-provider API flow passed in 538.38 seconds; SQLite integrity, migration rehearsal and Gitleaks scans passed (details in the journal).
-- Branch protection on fork `master` (2026-12-03): the four CI jobs are required checks; admins bypass, so direct pushes still work; force pushes and deletion blocked. Not verified: automatic CI on push for the fork, live vision, Docker locally, full human gold/location review, video playback, release sign-off. Browser e2e (`npm run test:e2e`) not run in this clone.
+- Branch protection on fork `master` (2026-12-03): the four CI jobs are required checks; admins bypass, so direct pushes still work; force pushes and deletion blocked. Not verified: CI on a pull request, live vision, Docker locally, full human gold/location review, video playback, release sign-off. Browser e2e (`npm run test:e2e`) not run in this clone.
 
 ## Commands
 - Backend (`trip-hub\backend`): `.\.venv\Scripts\pytest -q`; `.\.venv\Scripts\ruff check .`; `.\.venv\Scripts\ruff format --check .`; `.\.venv\Scripts\mypy .`; `.\.venv\Scripts\python -m evals.run --recorded --check`.
@@ -45,9 +45,9 @@ Local travel-planning showcase: merge itineraries, review/map places, compare ro
 
 ## Next steps
 1. Close fork parent #1 if satisfied (agents must not close parents).
-2. Owner: open the fork's Actions tab and confirm workflows if GitHub asks, so pushes and pull requests start CI (required checks wait forever otherwise).
+2. Gitleaks action still targets Node.js 20 (GitHub forces Node 24 and warns); bump its pinned commit when a Node 24 release exists (CI change: ask first).
 3. Optional: measure saved-place matching in the eval (needs new gold cases; gold-label changes need approval).
-4. Remaining gates, separately: branch protection, live vision, human gold/location review, demo video. Keep legacy orphan recovery deferred unless explicitly authorized.
+4. Remaining gates, separately: live vision, human gold/location review, demo video. Keep legacy orphan recovery deferred unless explicitly authorized.
 
 ## Rules to follow
 - The repository `CLAUDE.md` is authoritative: skill routing per job, regression first, journal with **Skills used**, ask before schema/dependency/CI/gold-label changes, no push without explicit approval in the current conversation.
