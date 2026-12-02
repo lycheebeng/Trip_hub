@@ -147,7 +147,7 @@ Plan: `plan.md` · Spec: `../SPEC.md`
 - [x] Existing native app upgraded to migration 0008 after a verified SQLite backup; all existing trip/place/run/booking/expense values preserved. API 8000 and UI 5173 are reachable.
 - [x] Docker/Compose/PostgreSQL seed, migrations and cascade smoke, including container checks: passed in hosted CI run [46483495432](https://github.com/BengChee/AI-learning/actions/runs/46483495432) at `3a852c1`. Docker remains unavailable locally; no machine-wide installation.
 - [x] Hosted GitHub Actions green: backend, frontend, Compose and secrets jobs all passed in run 46483495432, verified 2026-12-01.
-- [ ] Required branch-protection checks: not yet verified or configured by this session.
+- [x] Required branch-protection checks (2026-12-03, fork `master`): backend, frontend, compose and secrets required; admins may bypass (user choice); force pushes and deletion blocked.
 - [ ] Live vision extraction. Requires an installed vision model; additional model downloads were declined.
 - [x] Human sample walkthrough (2026-12-01): itinerary/map/pins/responsive layout, route ranking/selection/reset, and booking details/EUR 690 expense presentation passed. This did not cover a new import or establish model quality.
 - [ ] Full human review of gold labels, flagged places and release readiness. The user accepts disclosed evaluation limitations for the local demo only; no gold-label edits or release approval.
@@ -171,4 +171,4 @@ Plan: `plan.md` · Spec: `../SPEC.md`
 - [x] #6 Borderline saved matches: nearest first, at most 2 questions (revised option A, user-approved after an adversarial review).
 - [x] #8 A saved place is joined by at most one place per import; best claim wins, others are new (option B, user-approved).
 - [x] #7 Test client on `httpx2` (approved dev dependency); deprecation warning is now a test error.
-- [x] GitHub Actions on the fork: first run (manual dispatch) green at `13d0315`, all four jobs ([run 46903292576](https://github.com/lycheebeng/Trip_hub/actions/runs/46903292576)). Whether pushes trigger it automatically is confirmed on the next push.
+- [x] GitHub Actions on the fork: first run (manual dispatch) green at `13d0315`, all four jobs ([run 46903292576](https://github.com/lycheebeng/Trip_hub/actions/runs/46903292576)). Push `0ac27c8` (2026-12-03) did not trigger it; the owner probably needs to confirm workflows once in the fork's Actions tab.

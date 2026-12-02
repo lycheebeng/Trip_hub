@@ -54,6 +54,7 @@ available or infer unverified historical usage.
 | 2026-12-02 | Borderline saved matches: nearest first, two questions (#6) | Ask in a fixed order and stop at the first "same"; cap the cost and the wrong-merge risk |
 | 2026-12-02 | One saved place joined at most once per import (#8) | Best claim wins; a duplicate is better than a silently swallowed place |
 | 2026-12-02 | First CI run on the fork | Started manually; all four jobs green at 13d0315 |
+| 2026-12-03 | Branch protection on fork master | Require the four CI checks; admins bypass so direct pushes still work |
 
 ## Entries
 
