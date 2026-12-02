@@ -52,6 +52,7 @@ available or infer unverified historical usage.
 | 2026-12-02 | Test client on httpx2 (#7) | Add the package Starlette names; make the fallback warning a test error |
 | 2026-12-02 | Adversarial review of #6 options | Limit option A to saved-place matching, fixed order, 2 calls; merge stage and eval unchanged |
 | 2026-12-02 | Borderline saved matches: nearest first, two questions (#6) | Ask in a fixed order and stop at the first "same"; cap the cost and the wrong-merge risk |
+| 2026-12-02 | One saved place joined at most once per import (#8) | Best claim wins; a duplicate is better than a silently swallowed place |
 
 ## Entries
 

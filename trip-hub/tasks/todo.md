@@ -169,6 +169,6 @@ Plan: `plan.md` · Spec: `../SPEC.md`
 - [x] #5 PDF parsing off the event loop; settings import at the top (`118678d`).
 - [x] Reviewed with `agent-skills:code-review-and-quality`; pushed to `origin/master` at `d0510fb` with user approval. Backend 198 passed / 3 opt-in skips; recorded eval unchanged.
 - [x] #6 Borderline saved matches: nearest first, at most 2 questions (revised option A, user-approved after an adversarial review).
-- [ ] #8 One saved place can be joined twice by one import: needs the user's decision.
+- [x] #8 A saved place is joined by at most one place per import; best claim wins, others are new (option B, user-approved).
 - [x] #7 Test client on `httpx2` (approved dev dependency); deprecation warning is now a test error.
 - [ ] Enable GitHub Actions on the fork (user decision) and confirm CI green there.

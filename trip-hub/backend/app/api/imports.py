@@ -137,6 +137,22 @@ async def _find_saved_match(
     return SavedMatch(place=None, adjudications=adjudications)
 
 
+def _best_claims(matches: list[tuple[MergedPlace, SavedMatch]]) -> dict[int, MergedPlace]:
+    """For each matched saved place, the one merged place allowed to join it in this import:
+    the nearest, then the most similar name, then the first listed. Others become new places."""
+    winners: dict[int, MergedPlace] = {}
+    for merged, match in matches:
+        saved = match.place
+        if saved is None:
+            continue
+        current = winners.get(saved.id)
+        if current is None or _closeness(saved, _merged_description(merged)) < _closeness(
+            saved, _merged_description(current)
+        ):
+            winners[saved.id] = merged
+    return winners
+
+
 def _new_place(trip_id: int, merged: MergedPlace) -> Place:
     return Place(
         user_id=DEFAULT_USER_ID,
@@ -273,16 +289,19 @@ async def import_sources(
             .order_by(Place.id)
         )
     )
+    matches = [
+        (merged, await _find_saved_match(merged, saved_places, llm)) for merged in result.merged
+    ]
+    winners = _best_claims(matches)
     imported: list[tuple[Place, ImportOutcome]] = []
     saved_adjudications: list[Adjudication] = []
-    for merged in result.merged:
-        match = await _find_saved_match(merged, saved_places, llm)
+    for merged, match in matches:
         saved_adjudications.extend(match.adjudications)
-        if match.place is None:
-            imported.append((_new_place(trip_id, merged), "new"))
-        else:
+        if match.place is not None and winners[match.place.id] is merged:
             _join_saved_place(match.place, merged)
             imported.append((match.place, "existing"))
+        else:
+            imported.append((_new_place(trip_id, merged), "new"))
     places = [place for place, outcome in imported if outcome == "new"]
     usages = [*result.usages, *(a.check.usage for a in saved_adjudications if a.check.usage)]
     run = ImportRun(

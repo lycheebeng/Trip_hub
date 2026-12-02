@@ -7,9 +7,9 @@ Local travel-planning showcase: merge itineraries, review/map places, compare ro
 
 ## Current state
 - Development moved from GitHub Copilot to Claude Code on 2026-12-02. Working repository: fork `lycheebeng/Trip_hub` (`origin`), parent upstream `BengChee/AI-learning`. Do not create/push `main`.
-- `master` and `origin/master` at `d0510fb` (pushed 2026-12-02 with user approval).
+- Check `git status -sb` for whether `master` is ahead of `origin/master`; every push needs explicit user approval.
 - Upstream spec-gap work (#1-#9 on `BengChee/AI-learning`) is complete; both original-spec gaps are closed.
-- Fork audit (issues on `lycheebeng/Trip_hub`, numbering restarts at #1): parent #1 open. Closed: #2 geocoder failure no longer aborts an import (plus follow-up: a not-found saved place fills in on re-import), #3 booking cost without currency listed as unconverted, #4 shared `get_owned_trip`, #5 PDF parsing off the event loop. Closed later: #7 test client on `httpx2` (approved dependency); #6 revised option A (see Decisions). Open, needs the user's decision: #8 one saved place can be joined twice by one import.
+- Fork audit (issues on `lycheebeng/Trip_hub`, numbering restarts at #1): parent #1 open. Closed: #2 geocoder failure no longer aborts an import (plus follow-up: a not-found saved place fills in on re-import), #3 booking cost without currency listed as unconverted, #4 shared `get_owned_trip`, #5 PDF parsing off the event loop. Closed later: #7 test client on `httpx2` (approved dependency); #6 revised option A (see Decisions). #8 one saved place joined at most once per import (best claim wins). No fork tickets open except parent #1.
 - GitHub Actions has not run on the fork (forks start with Actions disabled); enabling it is the user's call.
 - Previous environment (Copilot machine, not present in this clone): native `dev.db` at migration 0011 with backups in Copilot session files; approved sample trip 2 (five Paris stops, two fictional bookings, EUR 690); 11 legacy orphan rows preserved. A fresh clone has no `dev.db`; create one with the README native setup.
 
@@ -18,7 +18,7 @@ Local travel-planning showcase: merge itineraries, review/map places, compare ro
 - Seed runs once, preserves existing trips and never recreates a deleted sample. No fabricated model run.
 - Costs use explicit token prices; unknown usage stays null. Native Ollama rates are zero; hardware/electricity costs are not measured.
 - Images are validated, metadata-stripped and uncached; require `LLM_VISION_MODEL`. Routes use 2-8 stops, fixed start/open finish; route selection never saves an itinerary reorder.
-- Re-import semantics: saved place wins (ID, name, location, status, user resolution kept); provenance appended; differing days flag a conflict. Exception (2026-12-02, user-approved): a saved place with status `not_found` takes the new lookup's location, status and candidates. Borderline saved matches (#6, user-approved): nearest first (distance, name similarity, id), at most 2 model questions per place, first "same" joins; `merge_places` still asks only one cluster member, so the recorded eval is unaffected. Traces store full prompts/replies, on by default (`STORE_RUN_TRACES`), deleted with run/trip plus manual per-run delete, no automatic limit.
+- Re-import semantics: saved place wins (ID, name, location, status, user resolution kept); provenance appended; differing days flag a conflict. Exception (2026-12-02, user-approved): a saved place with status `not_found` takes the new lookup's location, status and candidates. Borderline saved matches (#6, user-approved): nearest first (distance, name similarity, id), at most 2 model questions per place, first "same" joins; `merge_places` still asks only one cluster member, so the recorded eval is unaffected. Within one import a saved place is joined by at most one new place (#8, user-approved): nearest, then most similar name, then first listed; the others become new places. Traces store full prompts/replies, on by default (`STORE_RUN_TRACES`), deleted with run/trip plus manual per-run delete, no automatic limit.
 - A booking cost without a currency is shown as unconverted under `???`, never dropped from the summary.
 - User accepts disclosed eval limitations only for a local demo. Gold labels remain unchanged; video review was skipped because playback failed, not passed.
 - Journal split by month (2026-12-02): `docs/JOURNAL.md` is the index and summary table; entries go to `docs/journal/YYYY-MM.md`.
@@ -44,9 +44,9 @@ Local travel-planning showcase: merge itineraries, review/map places, compare ro
 - PowerShell: pass commit messages with `git commit -F <file>` written without a BOM; double quotes inside `-m @'...'@` break argument passing, and piping to `git commit -F -` adds a BOM.
 
 ## Next steps
-1. User decision on fork #8 (one saved place joined twice in one import); then implement test-first.
+1. Close fork parent #1 if satisfied (agents must not close parents).
 2. Decide whether to enable GitHub Actions on the fork so CI runs on pushes.
-3. Close fork parent #1 when #8 is settled (agents must not close parents).
+3. Optional: measure saved-place matching in the eval (needs new gold cases; gold-label changes need approval).
 4. Remaining gates, separately: branch protection, live vision, human gold/location review, demo video. Keep legacy orphan recovery deferred unless explicitly authorized.
 
 ## Rules to follow

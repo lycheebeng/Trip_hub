@@ -686,6 +686,42 @@ def test_borderline_reimport_asks_at_most_two_saved_places(
     assert len(saved_place_questions(client, trip_id, body["run"]["id"])) == 2
 
 
+BOOKSHOP = GeoCandidate(provider_id="b", display_name="bookshop", lat=48.85257, lng=2.34705)
+CAFE = GeoCandidate(provider_id="c", display_name="cafe", lat=48.85262, lng=2.34712)  # ~8 m away
+
+
+def test_two_new_places_matching_one_saved_place_only_the_best_joins(
+    client: TestClient, trip_id: int
+) -> None:
+    # The cafe is listed first, so "first claim wins" would pick it; the exact name must win.
+    backend = RoutedBackend(
+        {
+            "first": [place("Shakespeare and Company", 1)],
+            "second": [
+                place("Shakespeare and Company Cafe", 2),
+                place("Shakespeare and Company", 2),
+            ],
+        }
+    )
+    app.dependency_overrides[get_llm] = lambda: StructuredLLM(backend, max_retries=0)
+    app.dependency_overrides[get_geocoder] = lambda: NamedGeocoder(
+        {"Shakespeare and Company Cafe": [CAFE], "Shakespeare and Company": [BOOKSHOP]}
+    )
+    [saved] = import_texts(client, trip_id, "first")["places"]
+
+    second = import_texts(client, trip_id, "second")
+
+    outcomes = {p["name"]: (p["outcome"], p["id"]) for p in second["places"]}
+    assert outcomes["Shakespeare and Company"] == ("existing", saved["id"])
+    assert outcomes["Shakespeare and Company Cafe"][0] == "new"
+    places = {p["name"]: p for p in client.get(f"/trips/{trip_id}/places").json()}
+    assert set(places) == {"Shakespeare and Company", "Shakespeare and Company Cafe"}
+    bookshop_mentions = [p["name"] for p in places["Shakespeare and Company"]["provenance"]]
+    assert "Shakespeare and Company Cafe" not in bookshop_mentions
+    run = second["run"]
+    assert (run["new_places_count"], run["matched_places_count"]) == (1, 1)
+
+
 def test_reimporting_into_the_sample_trip_keeps_its_stops_and_budget(client: TestClient) -> None:
     for db in app.dependency_overrides[get_db]():
         seed_demo(db)

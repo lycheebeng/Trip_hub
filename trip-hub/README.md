@@ -98,7 +98,9 @@ not an end-to-end import deadline.
    and status. Borderline matches (e.g. a different name at the same
    spot) are put to the model, nearest saved place first, at most two questions
    per place: the first "same" joins; if none says "same" (or a call fails) a new
-   place is added. Every question appears in the run trace. A re-import on a different day flags the saved place's day for
+   place is added. Every question appears in the run trace. If two places in one
+   import match the same saved place, only the closest (then the most similar
+   name) joins it; the other is added as a new place. A re-import on a different day flags the saved place's day for
    review without changing it. Run history shows how many places each import
    added and how many were already in the trip (runs imported before migration
    0011 say "not recorded").
