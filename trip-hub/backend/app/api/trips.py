@@ -1,9 +1,10 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.api import get_owned_trip
 from app.db import DEFAULT_USER_ID, get_db
 from app.models.trip import Trip
 from app.schemas.trip import TripCreate, TripRead
@@ -29,9 +30,6 @@ def list_trips(db: DbSession) -> list[Trip]:
 
 @router.delete("/{trip_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_trip(trip_id: int, db: DbSession) -> Response:
-    trip = db.get(Trip, trip_id)
-    if trip is None or trip.user_id != DEFAULT_USER_ID:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Trip not found")
-    db.delete(trip)
+    db.delete(get_owned_trip(db, trip_id))
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -9,10 +9,10 @@ from pydantic import Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.api import get_owned_trip
 from app.db import DEFAULT_USER_ID, get_db
 from app.deps import get_router
 from app.models.place import Place
-from app.models.trip import Trip
 from app.pipeline.route_recommendations import recommend_routes
 from app.pipeline.transport import Leg, build_leg
 from app.providers.ors import Router, RoutingError
@@ -63,9 +63,7 @@ async def route_recommendations(
     db: Annotated[Session, Depends(get_db)],
     routing: Annotated[Router, Depends(get_router)],
 ) -> RouteRecommendations:
-    trip = db.get(Trip, trip_id)
-    if trip is None or trip.user_id != DEFAULT_USER_ID:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Trip not found")
+    get_owned_trip(db, trip_id)
     stops = _selected_stops(db, trip_id, payload.place_ids)
     try:
         async with asyncio.timeout(ROUTE_TIMEOUT_SECONDS):
@@ -91,9 +89,7 @@ async def list_legs(
         list[Annotated[int, Field(gt=0)]] | None, Query(min_length=2, max_length=8)
     ] = None,
 ) -> list[Leg]:
-    trip = db.get(Trip, trip_id)
-    if trip is None or trip.user_id != DEFAULT_USER_ID:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Trip not found")
+    get_owned_trip(db, trip_id)
     if place_ids is not None:
         stops = _selected_stops(db, trip_id, place_ids)
     else:

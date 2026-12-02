@@ -6,10 +6,10 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
+from app.api import get_owned_trip
 from app.db import DEFAULT_USER_ID, get_db
 from app.deps import get_geocoder, get_llm
 from app.models.place import ImportRun, Place, RunTraceStep
-from app.models.trip import Trip
 from app.pipeline.geocode import GeocodedPlace
 from app.pipeline.merge import (
     Adjudication,
@@ -37,13 +37,6 @@ from app.schemas.place_api import (
 router = APIRouter(prefix="/trips/{trip_id}", tags=["import"])
 
 DbSession = Annotated[Session, Depends(get_db)]
-
-
-def _get_trip(db: Session, trip_id: int) -> Trip:
-    trip = db.get(Trip, trip_id)
-    if trip is None or trip.user_id != DEFAULT_USER_ID:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Trip not found")
-    return trip
 
 
 def _get_place(db: Session, trip_id: int, place_id: int) -> Place:
@@ -224,7 +217,7 @@ def _trace_steps(
 
 
 def _get_run(db: Session, trip_id: int, run_id: int) -> ImportRun:
-    _get_trip(db, trip_id)
+    get_owned_trip(db, trip_id)
     run = db.get(ImportRun, run_id)
     if run is None or run.trip_id != trip_id or run.user_id != DEFAULT_USER_ID:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Run not found")
@@ -239,7 +232,7 @@ async def import_sources(
     llm: Annotated[LLMProvider, Depends(get_llm)],
     geocoder: Annotated[Geocoder, Depends(get_geocoder)],
 ) -> ImportResponse:
-    trip = _get_trip(db, trip_id)
+    trip = get_owned_trip(db, trip_id)
     ids = _source_ids([s.label for s in payload.sources])
     sources = {sid: s.text for sid, s in zip(ids, payload.sources, strict=True)}
 
@@ -294,7 +287,7 @@ def list_runs(
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> RunPage:
-    _get_trip(db, trip_id)
+    get_owned_trip(db, trip_id)
     rows = list(
         db.scalars(
             select(ImportRun)
@@ -338,7 +331,7 @@ def delete_run_trace(trip_id: int, run_id: int, db: DbSession) -> Response:
 
 @router.get("/places", response_model=list[PlaceRead])
 def list_places(trip_id: int, db: DbSession) -> list[Place]:
-    _get_trip(db, trip_id)
+    get_owned_trip(db, trip_id)
     query = select(Place).where(Place.trip_id == trip_id, Place.user_id == DEFAULT_USER_ID)
     return list(db.scalars(query.order_by(Place.day.is_(None), Place.day, Place.id)))
 

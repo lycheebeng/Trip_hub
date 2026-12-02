@@ -45,6 +45,7 @@ available or infer unverified historical usage.
 | 2026-12-01 | Publication verification and compact handoff | Remote matches 3a852c1; all hosted CI jobs passed; preserve remaining approval gates |
 | 2026-12-02 | Geocoder failure no longer aborts an import (#2) | A failed lookup marks one place not found; the import, run and trace are still saved |
 | 2026-12-02 | Booking cost without currency stays visible (#3) | List it as unconverted under a "???" marker instead of dropping it from the summary |
+| 2026-12-02 | One shared trip-ownership check (#4) | `app.api.get_owned_trip` is the single place auth will later change |
 
 ---
 
@@ -1730,3 +1731,20 @@ existing unconverted list. The Expenses page already shows that list and the
 
 **Limits:** The UI note says "no exchange rate" rather than "no currency"; the
 user fixes it by editing the booking's currency.
+
+## [2026-12-02] One shared trip-ownership check (#4)
+
+**Skills used:** Continued `mattpocock-skills:tdd` (refactor guarded by existing
+tests, no new test); `coding-standards` (DRY) applied manually.
+
+**What was done:** The "trip exists and belongs to the default user, else 404"
+rule was copied in six endpoints across five files. It now lives once in
+`app/api/__init__.py` as `get_owned_trip`; `app/db.py` was not used because it
+cannot import the Trip model without a cycle. Every endpoint already had a 404
+test for an unknown or foreign trip, so behaviour was guarded before the change.
+
+**Actual outcome:** Backend 196 passed / 3 opt-in skips; ruff/format/mypy clean;
+32 lines added, 45 removed.
+
+**Limits:** Place, run and booking lookups keep their own ownership checks; they
+check different tables.

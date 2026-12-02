@@ -7,10 +7,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
+from app.api import get_owned_trip
 from app.db import DEFAULT_USER_ID, get_db
 from app.deps import get_llm, get_vision_factory
 from app.models.booking import Booking
-from app.models.trip import Trip
 from app.pipeline.bookings import (
     IMAGE_TYPES,
     UnreadableDocument,
@@ -29,12 +29,6 @@ Llm = Annotated[LLMProvider, Depends(get_llm)]
 VisionFactory = Annotated[Callable[[bytes, str], LLMProvider], Depends(get_vision_factory)]
 MAX_UPLOAD_BYTES = 5_000_000
 MAX_TEXT_CHARS = 50_000
-
-
-def _check_trip(db: Session, trip_id: int) -> None:
-    trip = db.get(Trip, trip_id)
-    if trip is None or trip.user_id != DEFAULT_USER_ID:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Trip not found")
 
 
 def _get_booking(db: Session, trip_id: int, booking_id: int) -> Booking:
@@ -64,7 +58,7 @@ async def _parse_and_save(db: Session, trip_id: int, text: str, llm: LLMProvider
 
 @router.post("", response_model=BookingRead, status_code=status.HTTP_201_CREATED)
 async def create_from_text(trip_id: int, payload: BookingIn, db: DbSession, llm: Llm) -> Booking:
-    _check_trip(db, trip_id)
+    get_owned_trip(db, trip_id)
     return await _parse_and_save(db, trip_id, payload.text, llm)
 
 
@@ -76,7 +70,7 @@ async def create_from_upload(
     llm: Llm,
     vision_factory: VisionFactory,
 ) -> Booking:
-    _check_trip(db, trip_id)
+    get_owned_trip(db, trip_id)
     data = await file.read(MAX_UPLOAD_BYTES + 1)
     if len(data) > MAX_UPLOAD_BYTES:
         raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, "File is too large")
@@ -112,7 +106,7 @@ async def create_from_upload(
 
 @router.get("", response_model=list[BookingRead])
 def list_bookings(trip_id: int, db: DbSession) -> list[Booking]:
-    _check_trip(db, trip_id)
+    get_owned_trip(db, trip_id)
     query = select(Booking).where(Booking.trip_id == trip_id, Booking.user_id == DEFAULT_USER_ID)
     # Timeline order: dated bookings first by start date, undated last.
     return list(
