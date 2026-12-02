@@ -181,6 +181,36 @@ def test_failed_geocoder_lookup_marks_one_place_not_found_and_keeps_the_import(
     assert "429 Too Many Requests" in failed["output"]["reason"]
 
 
+def test_reimport_fills_in_a_place_whose_earlier_lookup_failed(
+    client: TestClient, trip_id: int
+) -> None:
+    override(RoutedBackend({"one": [place("Eiffel Tower")]}), [])
+    app.dependency_overrides[get_geocoder] = lambda: FailingForGeocoder({}, failing="Eiffel")
+    client.post(f"/trips/{trip_id}/import", json={"sources": [{"text": "one"}]})
+    app.dependency_overrides[get_geocoder] = lambda: NamedGeocoder({"Eiffel Tower": [TOWER]})
+
+    second = client.post(f"/trips/{trip_id}/import", json={"sources": [{"text": "one"}]}).json()
+
+    assert second["places"][0]["outcome"] == "existing"
+    [saved] = client.get(f"/trips/{trip_id}/places").json()
+    assert (saved["status"], saved["lat"], saved["lng"]) == ("ok", TOWER.lat, TOWER.lng)
+    assert len(saved["provenance"]) == 2
+
+
+def test_reimport_does_not_move_a_saved_place_that_has_a_location(
+    client: TestClient, trip_id: int
+) -> None:
+    override(RoutedBackend({"one": [place("Eiffel Tower")]}), [TOWER])
+    client.post(f"/trips/{trip_id}/import", json={"sources": [{"text": "one"}]})
+    nearby = TOWER.model_copy(update={"provider_id": "n/2", "lat": 48.8590})
+    app.dependency_overrides[get_geocoder] = lambda: FakeGeocoder([nearby])
+
+    client.post(f"/trips/{trip_id}/import", json={"sources": [{"text": "one"}]})
+
+    [saved] = client.get(f"/trips/{trip_id}/places").json()
+    assert saved["lat"] == TOWER.lat
+
+
 def test_import_unknown_trip_and_empty_sources(client: TestClient, trip_id: int) -> None:
     assert client.post("/trips/999/import", json={"sources": [{"text": "x"}]}).status_code == 404
     assert client.post(f"/trips/{trip_id}/import", json={"sources": []}).status_code == 422

@@ -133,8 +133,15 @@ def _new_place(trip_id: int, merged: MergedPlace) -> Place:
 
 
 def _join_saved_place(saved: Place, merged: MergedPlace) -> None:
-    """The saved place wins: new mentions join its provenance; a different day is flagged."""
+    """The saved place wins: new mentions join its provenance; a different day is flagged.
+
+    Exception: a saved place whose lookup found nothing (or failed) takes the new lookup.
+    """
     saved.provenance = [*saved.provenance, *(p.model_dump() for p in merged.provenance)]
+    if saved.status == "not_found" and merged.status != "not_found":
+        new_place = _new_place(saved.trip_id, merged)
+        saved.lat, saved.lng, saved.status = new_place.lat, new_place.lng, new_place.status
+        saved.candidates = new_place.candidates
     new_days = {p.day for p in merged.provenance if p.day is not None}
     if saved.day is not None and new_days - {saved.day}:
         saved.day_conflict = True

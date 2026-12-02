@@ -47,6 +47,7 @@ available or infer unverified historical usage.
 | 2026-12-02 | Booking cost without currency stays visible (#3) | List it as unconverted under a "???" marker instead of dropping it from the summary |
 | 2026-12-02 | One shared trip-ownership check (#4) | `app.api.get_owned_trip` is the single place auth will later change |
 | 2026-12-02 | PDF parsing off the event loop; settings import (#5) | Parse PDFs in the thread pool like images; imports at the top |
+| 2026-12-02 | Review of #2-#5; unlocated saved places fill in on re-import | A not-found saved place takes the new lookup; located places still win |
 
 ---
 
@@ -1768,3 +1769,32 @@ existing image path.
 
 **Next step:** User decisions on #6 (borderline matching) and #7 (test-client
 dependency); approval to push the four local commits.
+
+## [2026-12-02] Review of #2-#5; unlocated saved places fill in on re-import
+
+**Skills used:** Newly invoked: `agent-skills:code-review-and-quality` (review of
+`3ab954f..118678d`). Fix with the previously loaded `mattpocock-skills:tdd`.
+Skill routing for future sessions is now recorded in the repository `CLAUDE.md`.
+
+**What was done:** Five-axis review of the four local commits on a clean tree.
+#3-#5 approved. #2 had a regression, proven with a throwaway probe test: before
+#2 a geocoder failure aborted the import, so a retry worked; after #2 the place
+was saved as `not_found` without a location, and re-importing it matched the
+saved place by name, so "saved place wins" kept it unlocated forever. The code
+comment claiming a re-import would fix it was false. With the user's decision,
+`_join_saved_place` now lets a saved place with status `not_found` take the new
+lookup's location, status and candidates; ID, name, day and provenance follow the
+existing rules, and located or user-resolved places are never moved. This also
+covers places that genuinely had no results earlier. Regression test first (red:
+`('not_found', None, None)`), plus a guard that a located saved place does not
+move. Mutation check: inverting the new condition fails the suite. README
+re-import paragraph updated.
+
+**Actual outcome:** Backend 198 passed / 3 opt-in skips; ruff/format/mypy clean;
+recorded eval unchanged.
+
+**Limits:** A `needs_review` saved place is not replaced by a later clear lookup;
+the user resolves it from its candidates as before.
+
+**Next step:** User approval to push; then docs (handoff/todo, journal split),
+#6 and #7.

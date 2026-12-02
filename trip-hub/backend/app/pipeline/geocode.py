@@ -75,7 +75,7 @@ async def geocode_place(
     try:
         found = await geocoder.search(query, country_code)
     except GeocodeError as err:
-        # One failed lookup must not abort the import; the user can re-import this place later.
+        # One failed lookup must not abort the import; a later re-import fills the place in.
         return GeocodedPlace(place=place, status="not_found", reason=str(err), query=query)
     resolved = _resolve(place, found, country_code, neighbours)
     return resolved.model_copy(update={"query": query})

@@ -93,7 +93,9 @@ not an end-to-end import deadline.
    already saved (same name nearby, or same name when unlocated) joins the saved
    place: its ID, name, location, status and your resolution are kept, the new
    source is appended to its provenance, and the review screen marks it
-   **Already in trip**. Borderline matches (e.g. a different name at the same
+   **Already in trip**. One exception: a saved place the geocoder could not
+   locate (no results, or the service failed) takes the new lookup's location
+   and status. Borderline matches (e.g. a different name at the same
    spot) are put to the model: "same" joins, "different" or a failed call adds a
    new place. A re-import on a different day flags the saved place's day for
    review without changing it. Run history shows how many places each import
