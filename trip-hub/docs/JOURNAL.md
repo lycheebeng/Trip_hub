@@ -44,6 +44,7 @@ available or infer unverified historical usage.
 | 2026-12-01 | Publication preparation | User authorized existing origin/master; separate implementation and documentation commits |
 | 2026-12-01 | Publication verification and compact handoff | Remote matches 3a852c1; all hosted CI jobs passed; preserve remaining approval gates |
 | 2026-12-02 | Geocoder failure no longer aborts an import (#2) | A failed lookup marks one place not found; the import, run and trace are still saved |
+| 2026-12-02 | Booking cost without currency stays visible (#3) | List it as unconverted under a "???" marker instead of dropping it from the summary |
 
 ---
 
@@ -1711,3 +1712,21 @@ recorded eval unchanged.
 
 **Limits:** The failed place reads "not found" in the UI; the reason
 distinguishes a service failure from no results only in the run trace.
+
+## [2026-12-02] Booking cost without currency stays visible (#3)
+
+**Skills used:** Continued `mattpocock-skills:tdd`; `coding-standards` applied
+manually.
+
+**What was done:** Regression first: a hotel booking with cost 450 and no
+currency next to a USD 100 flight. Before the fix the summary query required a
+currency, so the hotel vanished from items and totals while the Bookings page
+still showed its cost. Bookings with a cost are now always included; a missing
+currency becomes the `???` marker, which has no rate, so the item lands in the
+existing unconverted list. The Expenses page already shows that list and the
+"excludes N item(s)" note; no frontend change.
+
+**Actual outcome:** Backend 196 passed / 3 opt-in skips; ruff/format/mypy clean.
+
+**Limits:** The UI note says "no exchange rate" rather than "no currency"; the
+user fixes it by editing the booking's currency.

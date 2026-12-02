@@ -14,6 +14,7 @@ from app.schemas.expense import ExpenseIn, ExpenseRead, Summary, SummaryItem
 router = APIRouter(prefix="/trips/{trip_id}/expenses", tags=["expenses"])
 
 DbSession = Annotated[Session, Depends(get_db)]
+MISSING_CURRENCY = "???"
 
 
 def _get_trip(db: Session, trip_id: int) -> Trip:
@@ -75,17 +76,17 @@ def expense_summary(trip_id: int, db: DbSession) -> Summary:
             Booking.trip_id == trip_id,
             Booking.user_id == DEFAULT_USER_ID,
             Booking.cost.is_not(None),
-            Booking.currency.is_not(None),
         )
     )
     for b in bookings:
-        assert b.cost is not None and b.currency is not None
+        assert b.cost is not None
         items.append(
             SummaryItem(
                 description=" ".join(filter(None, [b.type.capitalize(), b.provider])),
                 category=BOOKING_CATEGORY.get(b.type, "other"),  # type: ignore[arg-type]
                 amount=b.cost,
-                currency=b.currency,
+                # No rate exists for the marker, so the cost is listed as unconverted, not dropped.
+                currency=b.currency or MISSING_CURRENCY,
                 date=b.start_date,
                 source="booking",
                 source_id=b.id,

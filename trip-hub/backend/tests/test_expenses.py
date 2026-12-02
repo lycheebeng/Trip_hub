@@ -77,6 +77,26 @@ def test_summary_matches_hand_calculation(client: TestClient) -> None:
     assert len(summary["items"]) == 5
 
 
+def test_booking_cost_without_currency_is_listed_as_unconverted(client: TestClient) -> None:
+    trip_id = client.post("/trips", json={"name": "T", "home_currency": "USD"}).json()["id"]
+    session = next(app.dependency_overrides[get_db]())
+    session.add_all(
+        [
+            Booking(trip_id=trip_id, type="hotel", provider="Lumiere", cost=450.0),
+            Booking(trip_id=trip_id, type="flight", provider="AF", cost=100.0, currency="USD"),
+        ]
+    )
+    session.commit()
+
+    summary = client.get(f"/trips/{trip_id}/expenses/summary").json()
+
+    assert summary["total_home"] == 100.0
+    [missing] = summary["unconverted"]
+    assert (missing["description"], missing["amount"]) == ("Hotel Lumiere", 450.0)
+    assert missing["currency"] == "???" and missing["home_amount"] is None
+    assert len(summary["items"]) == 2
+
+
 def test_expense_validation_and_delete(client: TestClient) -> None:
     trip_id = client.post("/trips", json={"name": "T", "home_currency": "USD"}).json()["id"]
     base = f"/trips/{trip_id}/expenses"
