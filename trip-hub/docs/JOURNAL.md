@@ -49,6 +49,7 @@ available or infer unverified historical usage.
 | 2026-12-02 | PDF parsing off the event loop; settings import (#5) | Parse PDFs in the thread pool like images; imports at the top |
 | 2026-12-02 | Review of #2-#5; unlocated saved places fill in on re-import | A not-found saved place takes the new lookup; located places still win |
 | 2026-12-02 | Journal split by month; handoff and todo refreshed | JOURNAL.md is the index; entries in journal/YYYY-MM.md, moved verbatim |
+| 2026-12-02 | Test client on httpx2 (#7) | Add the package Starlette names; make the fallback warning a test error |
 
 ## Entries
 

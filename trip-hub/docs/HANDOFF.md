@@ -9,7 +9,7 @@ Local travel-planning showcase: merge itineraries, review/map places, compare ro
 - Development moved from GitHub Copilot to Claude Code on 2026-12-02. Working repository: fork `lycheebeng/Trip_hub` (`origin`), parent upstream `BengChee/AI-learning`. Do not create/push `main`.
 - `master` and `origin/master` at `d0510fb` (pushed 2026-12-02 with user approval).
 - Upstream spec-gap work (#1-#9 on `BengChee/AI-learning`) is complete; both original-spec gaps are closed.
-- Fork audit (issues on `lycheebeng/Trip_hub`, numbering restarts at #1): parent #1 open. Closed: #2 geocoder failure no longer aborts an import (plus follow-up: a not-found saved place fills in on re-import), #3 booking cost without currency listed as unconverted, #4 shared `get_owned_trip`, #5 PDF parsing off the event loop. Open, waiting for the user's decision: #6 ask about every borderline match (options A/B/C in the issue), #7 Starlette test-client deprecation (dependency change).
+- Fork audit (issues on `lycheebeng/Trip_hub`, numbering restarts at #1): parent #1 open. Closed: #2 geocoder failure no longer aborts an import (plus follow-up: a not-found saved place fills in on re-import), #3 booking cost without currency listed as unconverted, #4 shared `get_owned_trip`, #5 PDF parsing off the event loop. Open, waiting for the user's decision: #6 ask about every borderline match (options A/B/C in the issue). Closed later: #7 test client on `httpx2` (approved dependency).
 - GitHub Actions has not run on the fork (forks start with Actions disabled); enabling it is the user's call.
 - Previous environment (Copilot machine, not present in this clone): native `dev.db` at migration 0011 with backups in Copilot session files; approved sample trip 2 (five Paris stops, two fictional bookings, EUR 690); 11 legacy orphan rows preserved. A fresh clone has no `dev.db`; create one with the README native setup.
 
@@ -40,13 +40,13 @@ Local travel-planning showcase: merge itineraries, review/map places, compare ro
 - Native config reads `backend\.env`, not parent `.env`; restart the non-reloading API after code/config changes. Default-user scoping is not authentication; use synthetic data.
 - SQLite FK hooks must be engine-scoped. Alembic needs separate FK-off connections and explicit `BEGIN IMMEDIATE` for safe parent-table copies. Downgrading below 0009 removes ID-reuse protection.
 - Keep default tests/replay offline; oracle eval is plumbing, not model quality. Never change gold labels or weaken gates to pass. Text cache can outlive trip deletion.
-- Starlette/httpx deprecation warning remains (fork #7).
+- Starlette 1.2+ TestClient prefers `httpx2` (dev dependency since fork #7); `pyproject.toml` turns the httpx-fallback deprecation warning into a test error. App code still uses `httpx`.
 - PowerShell: pass commit messages with `git commit -F <file>` written without a BOM; double quotes inside `-m @'...'@` break argument passing, and piping to `git commit -F -` adds a BOM.
 
 ## Next steps
-1. User decisions on fork #6 (borderline matching option) and #7 (test-client dependency); then implement test-first.
+1. User decision on fork #6 (borderline matching); an adversarial review of options A/B/C is in the 2026-12-02 journal.
 2. Decide whether to enable GitHub Actions on the fork so CI runs on pushes.
-3. Close fork parent #1 when #6 and #7 are settled (agents must not close parents).
+3. Close fork parent #1 when #6 is settled (agents must not close parents).
 4. Remaining gates, separately: branch protection, live vision, human gold/location review, demo video. Keep legacy orphan recovery deferred unless explicitly authorized.
 
 ## Rules to follow
