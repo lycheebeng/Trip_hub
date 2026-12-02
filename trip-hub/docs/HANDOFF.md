@@ -10,7 +10,7 @@ Local travel-planning showcase: merge itineraries, review/map places, compare ro
 - Check `git status -sb` for whether `master` is ahead of `origin/master`; every push needs explicit user approval.
 - Upstream spec-gap work (#1-#9 on `BengChee/AI-learning`) is complete; both original-spec gaps are closed.
 - Fork audit (issues on `lycheebeng/Trip_hub`, numbering restarts at #1): parent #1 open. Closed: #2 geocoder failure no longer aborts an import (plus follow-up: a not-found saved place fills in on re-import), #3 booking cost without currency listed as unconverted, #4 shared `get_owned_trip`, #5 PDF parsing off the event loop. Closed later: #7 test client on `httpx2` (approved dependency); #6 revised option A (see Decisions). #8 one saved place joined at most once per import (best claim wins). No fork tickets open except parent #1.
-- GitHub Actions has not run on the fork (forks start with Actions disabled); enabling it is the user's call.
+- Fork CI: first run, started manually, green at `13d0315` (backend, frontend incl. browser e2e, Compose/PostgreSQL, Gitleaks): [run 46903292576](https://github.com/lycheebeng/Trip_hub/actions/runs/46903292576). Earlier pushes did not trigger it; check that the next push does.
 - Previous environment (Copilot machine, not present in this clone): native `dev.db` at migration 0011 with backups in Copilot session files; approved sample trip 2 (five Paris stops, two fictional bookings, EUR 690); 11 legacy orphan rows preserved. A fresh clone has no `dev.db`; create one with the README native setup.
 
 ## Decisions made
@@ -25,9 +25,9 @@ Local travel-planning showcase: merge itineraries, review/map places, compare ro
 
 ## Verified vs not verified
 - This clone (Python 3.14, Node 26), 2026-12-02 at `d0510fb`: backend 198 passed / 3 opt-in skips; ruff/format/mypy clean; recorded eval gate passed (extraction .972, geocode .868, merge .915, schema 1.000). Frontend 41 passed, lint/build clean (unchanged since the audit baseline).
-- Upstream [hosted CI 46483495432](https://github.com/BengChee/AI-learning/actions/runs/46483495432) at `3a852c1` passed all jobs. No CI run exists for the fork commits.
+- Upstream [hosted CI 46483495432](https://github.com/BengChee/AI-learning/actions/runs/46483495432) at `3a852c1` passed all jobs. Fork CI green at `13d0315` (see Current state).
 - Earlier, on the previous environment: real-provider API flow passed in 538.38 seconds; SQLite integrity, migration rehearsal and Gitleaks scans passed (details in the journal).
-- Not verified: CI on the fork, branch protection, live vision, Docker locally, full human gold/location review, video playback, release sign-off. Browser e2e (`npm run test:e2e`) not run in this clone.
+- Not verified: automatic CI on push for the fork, branch protection, live vision, Docker locally, full human gold/location review, video playback, release sign-off. Browser e2e (`npm run test:e2e`) not run in this clone.
 
 ## Commands
 - Backend (`trip-hub\backend`): `.\.venv\Scripts\pytest -q`; `.\.venv\Scripts\ruff check .`; `.\.venv\Scripts\ruff format --check .`; `.\.venv\Scripts\mypy .`; `.\.venv\Scripts\python -m evals.run --recorded --check`.
@@ -45,7 +45,7 @@ Local travel-planning showcase: merge itineraries, review/map places, compare ro
 
 ## Next steps
 1. Close fork parent #1 if satisfied (agents must not close parents).
-2. Decide whether to enable GitHub Actions on the fork so CI runs on pushes.
+2. Confirm the next push triggers CI on its own; decide on branch protection (required checks change the push-to-master habit).
 3. Optional: measure saved-place matching in the eval (needs new gold cases; gold-label changes need approval).
 4. Remaining gates, separately: branch protection, live vision, human gold/location review, demo video. Keep legacy orphan recovery deferred unless explicitly authorized.
 

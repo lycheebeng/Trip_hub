@@ -171,4 +171,4 @@ Plan: `plan.md` · Spec: `../SPEC.md`
 - [x] #6 Borderline saved matches: nearest first, at most 2 questions (revised option A, user-approved after an adversarial review).
 - [x] #8 A saved place is joined by at most one place per import; best claim wins, others are new (option B, user-approved).
 - [x] #7 Test client on `httpx2` (approved dev dependency); deprecation warning is now a test error.
-- [ ] Enable GitHub Actions on the fork (user decision) and confirm CI green there.
+- [x] GitHub Actions on the fork: first run (manual dispatch) green at `13d0315`, all four jobs ([run 46903292576](https://github.com/lycheebeng/Trip_hub/actions/runs/46903292576)). Whether pushes trigger it automatically is confirmed on the next push.
