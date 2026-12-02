@@ -46,6 +46,7 @@ available or infer unverified historical usage.
 | 2026-12-02 | Geocoder failure no longer aborts an import (#2) | A failed lookup marks one place not found; the import, run and trace are still saved |
 | 2026-12-02 | Booking cost without currency stays visible (#3) | List it as unconverted under a "???" marker instead of dropping it from the summary |
 | 2026-12-02 | One shared trip-ownership check (#4) | `app.api.get_owned_trip` is the single place auth will later change |
+| 2026-12-02 | PDF parsing off the event loop; settings import (#5) | Parse PDFs in the thread pool like images; imports at the top |
 
 ---
 
@@ -1748,3 +1749,22 @@ test for an unknown or foreign trip, so behaviour was guarded before the change.
 
 **Limits:** Place, run and booking lookups keep their own ownership checks; they
 check different tables.
+
+## [2026-12-02] PDF parsing off the event loop; settings import (#5)
+
+**Skills used:** Continued `mattpocock-skills:tdd` (existing PDF upload test as
+guard); `coding-standards` applied manually.
+
+**What was done:** Booking uploads parsed PDFs synchronously inside the async
+handler, pausing every other request during a large PDF; they now use
+`run_in_threadpool`, as image normalisation already did. `api/imports.py`
+imported `settings` at the end of the module since `b15ba35`, with no recorded
+reason; it now sits with the other imports, and `app.main` imports cleanly.
+
+**Actual outcome:** Backend 196 passed / 3 opt-in skips; ruff/format/mypy clean.
+
+**Limits:** No test asserts the event loop stays free; the change mirrors the
+existing image path.
+
+**Next step:** User decisions on #6 (borderline matching) and #7 (test-client
+dependency); approval to push the four local commits.

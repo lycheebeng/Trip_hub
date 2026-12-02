@@ -7,6 +7,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.api import get_owned_trip
+from app.config import settings
 from app.db import DEFAULT_USER_ID, get_db
 from app.deps import get_geocoder, get_llm
 from app.models.place import ImportRun, Place, RunTraceStep
@@ -359,6 +360,3 @@ def delete_place(trip_id: int, place_id: int, db: DbSession) -> Response:
     db.delete(_get_place(db, trip_id, place_id))
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
-
-
-from app.config import settings

@@ -89,7 +89,7 @@ async def create_from_upload(
         return await _parse_and_save(db, trip_id, "Read this booking confirmation image.", vision)
     if kind == "application/pdf" or name.endswith(".pdf"):
         try:
-            text = text_from_pdf(data)
+            text = await run_in_threadpool(text_from_pdf, data)
         except UnreadableDocument as err:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(err)) from err
     else:
