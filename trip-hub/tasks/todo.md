@@ -168,6 +168,7 @@ Plan: `plan.md` · Spec: `../SPEC.md`
 - [x] #4 One shared trip-ownership check (`44ab015`).
 - [x] #5 PDF parsing off the event loop; settings import at the top (`118678d`).
 - [x] Reviewed with `agent-skills:code-review-and-quality`; pushed to `origin/master` at `d0510fb` with user approval. Backend 198 passed / 3 opt-in skips; recorded eval unchanged.
-- [ ] #6 Ask about every borderline saved-place match: needs the user's choice of option.
+- [x] #6 Borderline saved matches: nearest first, at most 2 questions (revised option A, user-approved after an adversarial review).
+- [ ] #8 One saved place can be joined twice by one import: needs the user's decision.
 - [x] #7 Test client on `httpx2` (approved dev dependency); deprecation warning is now a test error.
 - [ ] Enable GitHub Actions on the fork (user decision) and confirm CI green there.

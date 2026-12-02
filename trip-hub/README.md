@@ -96,8 +96,9 @@ not an end-to-end import deadline.
    **Already in trip**. One exception: a saved place the geocoder could not
    locate (no results, or the service failed) takes the new lookup's location
    and status. Borderline matches (e.g. a different name at the same
-   spot) are put to the model: "same" joins, "different" or a failed call adds a
-   new place. A re-import on a different day flags the saved place's day for
+   spot) are put to the model, nearest saved place first, at most two questions
+   per place: the first "same" joins; if none says "same" (or a call fails) a new
+   place is added. Every question appears in the run trace. A re-import on a different day flags the saved place's day for
    review without changing it. Run history shows how many places each import
    added and how many were already in the trip (runs imported before migration
    0011 say "not recorded").

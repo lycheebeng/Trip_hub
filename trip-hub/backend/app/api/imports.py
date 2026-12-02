@@ -1,5 +1,6 @@
+import math
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
@@ -11,13 +12,14 @@ from app.config import settings
 from app.db import DEFAULT_USER_ID, get_db
 from app.deps import get_geocoder, get_llm
 from app.models.place import ImportRun, Place, RunTraceStep
-from app.pipeline.geocode import GeocodedPlace
+from app.pipeline.geocode import GeocodedPlace, distance_km
 from app.pipeline.merge import (
     Adjudication,
     MergedPlace,
     PlaceDescription,
     adjudicate,
     classify_pair,
+    name_similarity,
 )
 from app.pipeline.orchestrate import PipelineResult, SourceRun, run_pipeline
 from app.providers.llm import LLMProvider, Usage
@@ -92,13 +94,28 @@ def _saved_description(saved: Place) -> PlaceDescription:
 @dataclass(frozen=True)
 class SavedMatch:
     place: Place | None
-    adjudication: Adjudication | None = None
+    adjudications: list[Adjudication] = field(default_factory=list)
+
+
+# Each extra question costs a slow model call and is another chance of a wrong "same" merge.
+MAX_SAVED_PLACE_QUESTIONS = 2
+
+
+def _closeness(saved: Place, description: PlaceDescription) -> tuple[float, float, int]:
+    """Sort key: nearest first, then most similar name, then oldest saved place."""
+    lat, lng = description.lat, description.lng
+    if lat is not None and lng is not None and saved.lat is not None and saved.lng is not None:
+        km = distance_km(saved.lat, saved.lng, lat, lng)
+    else:
+        km = math.inf
+    return km, -name_similarity(saved.name, description.name), saved.id
 
 
 async def _find_saved_match(
     merged: MergedPlace, saved_places: list[Place], llm: LLMProvider
 ) -> SavedMatch:
-    """A clear match joins; the first borderline pair is put to the model; otherwise no match."""
+    """A clear match joins; otherwise the closest borderline saved places are put to the model
+    in turn, at most MAX_SAVED_PLACE_QUESTIONS, until one is judged the same place."""
     description = _merged_description(merged)
     decisions = [
         (saved, classify_pair(_saved_description(saved), description)) for saved in saved_places
@@ -106,15 +123,18 @@ async def _find_saved_match(
     clear = next((saved for saved, decision in decisions if decision == "same"), None)
     if clear is not None:
         return SavedMatch(place=clear)
-    borderline = next((saved for saved, decision in decisions if decision == "ask"), None)
-    if borderline is None:
-        return SavedMatch(place=None)
-    saved_description = _saved_description(borderline)
-    check = await adjudicate(saved_description, description, llm)
-    return SavedMatch(
-        place=borderline if check.same else None,
-        adjudication=Adjudication(a=saved_description, b=description, check=check),
+    borderline = sorted(
+        (saved for saved, decision in decisions if decision == "ask"),
+        key=lambda saved: _closeness(saved, description),
     )
+    adjudications: list[Adjudication] = []
+    for saved in borderline[:MAX_SAVED_PLACE_QUESTIONS]:
+        saved_description = _saved_description(saved)
+        check = await adjudicate(saved_description, description, llm)
+        adjudications.append(Adjudication(a=saved_description, b=description, check=check))
+        if check.same:
+            return SavedMatch(place=saved, adjudications=adjudications)
+    return SavedMatch(place=None, adjudications=adjudications)
 
 
 def _new_place(trip_id: int, merged: MergedPlace) -> Place:
@@ -247,14 +267,17 @@ async def import_sources(
     result = await run_pipeline(sources, llm, geocoder, region=trip.region)
 
     saved_places = list(
-        db.scalars(select(Place).where(Place.trip_id == trip_id, Place.user_id == DEFAULT_USER_ID))
+        db.scalars(
+            select(Place)
+            .where(Place.trip_id == trip_id, Place.user_id == DEFAULT_USER_ID)
+            .order_by(Place.id)
+        )
     )
     imported: list[tuple[Place, ImportOutcome]] = []
     saved_adjudications: list[Adjudication] = []
     for merged in result.merged:
         match = await _find_saved_match(merged, saved_places, llm)
-        if match.adjudication is not None:
-            saved_adjudications.append(match.adjudication)
+        saved_adjudications.extend(match.adjudications)
         if match.place is None:
             imported.append((_new_place(trip_id, merged), "new"))
         else:

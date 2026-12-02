@@ -614,6 +614,78 @@ class SamePairsBackend(RoutedBackend):
         return Completion(text=json.dumps({"same": same}), usage=Usage(model=self.model))
 
 
+def louvre_area(name: str, lat: float) -> GeoCandidate:
+    return GeoCandidate(provider_id=name, display_name=name, lat=lat, lng=LOUVRE.lng)
+
+
+# All within 0.5 km of LOUVRE with names unlike "Louvre": each is a borderline saved match.
+MUSEE = louvre_area("Musee du Louvre", 48.8607)  # closest
+PYRAMIDE = louvre_area("Pyramide du Louvre", 48.8610)
+COUR = louvre_area("Cour Carree", 48.8620)  # farthest
+
+
+def save_louvre_area_then_reimport_louvre(
+    client: TestClient, trip_id: int, saved: list[GeoCandidate], backend: RoutedBackend
+) -> dict[str, Any]:
+    backend._extractions.update(
+        {"saved": [place(c.display_name) for c in saved], "again": [place("Louvre")]}
+    )
+    app.dependency_overrides[get_llm] = lambda: StructuredLLM(backend, max_retries=0)
+    app.dependency_overrides[get_geocoder] = lambda: NamedGeocoder(
+        {**{c.display_name: [c] for c in saved}, "Louvre": [LOUVRE]}
+    )
+    import_texts(client, trip_id, "saved")
+    return import_texts(client, trip_id, "again")
+
+
+def saved_place_questions(client: TestClient, trip_id: int, run_id: int) -> list[str]:
+    steps = client.get(f"/trips/{trip_id}/runs/{run_id}/trace").json()["steps"]
+    return [s["subject"] for s in steps if s["subject"].startswith("Saved place ")]
+
+
+def test_borderline_reimport_asks_the_closest_saved_place_first(
+    client: TestClient, trip_id: int
+) -> None:
+    # Saved in this order, so the farther place has the lower id.
+    body = save_louvre_area_then_reimport_louvre(
+        client, trip_id, [PYRAMIDE, MUSEE], RoutedBackend({}, same=True)
+    )
+
+    [joined] = body["places"]
+    assert (joined["outcome"], joined["name"]) == ("existing", "Musee du Louvre")
+    assert saved_place_questions(client, trip_id, body["run"]["id"]) == [
+        "Saved place Musee du Louvre vs Louvre"
+    ]
+
+
+def test_borderline_reimport_asks_the_next_saved_place_after_a_different(
+    client: TestClient, trip_id: int
+) -> None:
+    backend = SamePairsBackend({}, same_names={"Pyramide du Louvre"})
+
+    body = save_louvre_area_then_reimport_louvre(client, trip_id, [MUSEE, PYRAMIDE], backend)
+
+    [joined] = body["places"]
+    assert (joined["outcome"], joined["name"]) == ("existing", "Pyramide du Louvre")
+    assert saved_place_questions(client, trip_id, body["run"]["id"]) == [
+        "Saved place Musee du Louvre vs Louvre",
+        "Saved place Pyramide du Louvre vs Louvre",
+    ]
+    assert len(client.get(f"/trips/{trip_id}/places").json()) == 2
+
+
+def test_borderline_reimport_asks_at_most_two_saved_places(
+    client: TestClient, trip_id: int
+) -> None:
+    backend = SamePairsBackend({}, same_names={"Cour Carree"})
+
+    body = save_louvre_area_then_reimport_louvre(client, trip_id, [COUR, PYRAMIDE, MUSEE], backend)
+
+    [added] = body["places"]
+    assert (added["outcome"], added["name"]) == ("new", "Louvre")
+    assert len(saved_place_questions(client, trip_id, body["run"]["id"])) == 2
+
+
 def test_reimporting_into_the_sample_trip_keeps_its_stops_and_budget(client: TestClient) -> None:
     for db in app.dependency_overrides[get_db]():
         seed_demo(db)
