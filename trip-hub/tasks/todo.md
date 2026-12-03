@@ -179,5 +179,5 @@ Plan: `plan.md` · Spec: `../SPEC.md`
 - [x] #11 Map frames the trip's country when it has no mapped places.
 - [x] Checkpoint: all gates green after #9-#11 (browser e2e included).
 - [x] #12 Transport costs in the trip's currency.
-- [ ] #13 Grab fare range (SG/MY/TH). Depends on #12.
+- [x] #13 Grab fare range (SG/MY/TH). Depends on #12.
 - [ ] Checkpoint: all gates green; review with `agent-skills:code-review-and-quality`; journal; no push without approval.

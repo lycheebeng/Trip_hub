@@ -37,6 +37,7 @@ describe('Legs', () => {
     expect(screen.getByText('walk: 1.2 km, 15 min, free')).toBeTruthy()
     expect(screen.getByText('transit: 1.1 km, 25 min, $1.60 (approximate)')).toBeTruthy()
     expect(screen.getByText(/Costs are estimates in USD\./)).toBeTruthy()
+    expect(screen.queryByText(/Grab ranges/)).toBeNull()
   })
 
   it('formats costs and ranges in the legs currency and says which currency', () => {
@@ -49,7 +50,8 @@ describe('Legs', () => {
     }
     render(<Legs places={[place(1, 'Louvre'), place(2, 'Eiffel')]} legs={[sgd]} />)
     expect(screen.getByText(/^drive: 5\.0 km, 10 min, SGD\s1\.01$/)).toBeTruthy()
-    expect(screen.getByText(/^grab: 5\.0 km, 10 min, SGD\s7\.00–SGD\s13\.00 \(approximate\)$/)).toBeTruthy()
+    expect(screen.getByText(/^grab: 5\.0 km, 10 min, SGD\s7–SGD\s13 \(approximate\)$/)).toBeTruthy()
+    expect(screen.getByText(/Grab ranges exclude surge pricing, tolls, booking and airport fees\. Fares checked 2026-12-03\./)).toBeTruthy()
     expect(screen.getByText(/Costs are estimates in SGD\./)).toBeTruthy()
   })
 

@@ -1,0 +1,42 @@
+{
+  "checked": "2026-12-03",
+  "note": "Planning ranges from third-party guides, not Grab rate cards; excludes surge, tolls, booking and airport fees.",
+  "countries": {
+    "Singapore": {
+      "currency": "SGD",
+      "base": [2.5, 5.0],
+      "per_km": [0.45, 0.8],
+      "per_min": [0.15, 0.25],
+      "minimum": 0,
+      "sources": [
+        "https://www.taxifarefinder.com/main.php?city=GrabCar-Economy-Singapore",
+        "https://www.tunneltime.io/en/singapore-info/grab",
+        "https://sgfinancecalculators.com/lifestyle/grab-vs-gojek-vs-car-ownership-comparison/"
+      ]
+    },
+    "Malaysia": {
+      "currency": "MYR",
+      "base": [1.0, 8.0],
+      "per_km": [0.7, 1.3],
+      "per_min": [0.0, 0.5],
+      "minimum": 5,
+      "sources": [
+        "https://www.taxifarefinder.com/main.php?city=GrabCar-Economy-Kuala-Lumpur-Malaysia",
+        "https://malaysiajourneys.com/grab-malaysia-prices-how-much-does-a-grab-ride-cost/",
+        "https://theedgemalaysia.com/article/grab-introduces-lower-fares"
+      ]
+    },
+    "Thailand": {
+      "currency": "THB",
+      "base": [40, 60],
+      "per_km": [5, 12],
+      "per_min": [1, 2],
+      "minimum": 0,
+      "sources": [
+        "https://www.taxifarefinder.com/main.php?city=GrabCar-Economy-Bangkok-Thailand",
+        "https://easy-go-thailand.com/grab-thailand",
+        "https://thailandjourney.org/using-grab-in-thailand-your-essential-app-guide-for-taxis-rides/"
+      ]
+    }
+  }
+}

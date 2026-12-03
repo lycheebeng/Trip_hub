@@ -277,3 +277,45 @@ def test_selected_legs_reject_invalid_or_inaccessible_places(
     response = client.get(f"/trips/{trip_id}/legs", params={"place_ids": selection})
     assert response.status_code == status
     assert fake.calls == 0
+
+
+SG_HOP = {"driving-car": (5000, 900)}  # 5 km, 15 min
+
+
+async def grab(
+    table: Mapping[str, tuple[float, float] | None], country: str | None, currency: str
+) -> Leg:
+    return await build_leg(
+        FakeRouter(table), 1, 2, (0.0, 0.0), (0.0, 0.1), currency=currency, country=country
+    )
+
+
+async def test_grab_range_in_local_currency() -> None:
+    result = await grab(SG_HOP, " singapore ", "SGD")
+    option = next(o for o in result.options if o.mode == "grab")
+    assert (option.cost, option.cost_high, option.currency) == (7.0, 12.75, "SGD")
+    assert option.approximate
+    assert result.recommended != "grab"
+
+
+async def test_grab_low_fare_respects_the_minimum() -> None:
+    result = await grab({"driving-car": (1000, 120)}, "Malaysia", "MYR")
+    option = next(o for o in result.options if o.mode == "grab")
+    assert option.cost == 5.0
+    assert option.cost_high is not None and option.cost_high > option.cost
+
+
+async def test_grab_range_is_converted_to_the_trip_currency() -> None:
+    result = await grab(SG_HOP, "Singapore", "EUR")
+    option = next(o for o in result.options if o.mode == "grab")
+    assert option.currency == "EUR"
+    assert option.cost == pytest.approx(round(7.0 / 1.35 * 0.92, 2))
+    assert option.cost_high == pytest.approx(round(12.75 / 1.35 * 0.92, 2))
+    unrated = await grab(SG_HOP, "Singapore", "VND")
+    assert {o.currency for o in unrated.options} == {"USD"}
+
+
+@pytest.mark.parametrize("country", [None, "Vietnam", "Paris, France"])
+async def test_no_grab_outside_the_fare_table(country: str | None) -> None:
+    result = await grab(SG_HOP, country, "USD")
+    assert "grab" not in {o.mode for o in result.options}

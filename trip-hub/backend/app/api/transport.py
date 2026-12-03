@@ -110,7 +110,9 @@ async def list_legs(
         async with asyncio.timeout(ROUTE_TIMEOUT_SECONDS if place_ids is not None else None):
             for (from_id, origin), (to_id, dest) in itertools.pairwise(stops.items()):
                 legs.append(
-                    await build_leg(routing, from_id, to_id, origin, dest, trip.home_currency)
+                    await build_leg(
+                        routing, from_id, to_id, origin, dest, trip.home_currency, trip.region
+                    )
                 )
     except TimeoutError as err:
         logger.warning("Selected-route transport calculation timed out")

@@ -1,8 +1,15 @@
 """Transport options between consecutive stops: routed legs plus a rule-based recommendation."""
 
+import json
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
 from pydantic import BaseModel
 
 from app.lib.fx import UnknownCurrency, convert
+
+GRAB_FARES_PATH = Path(__file__).resolve().parent.parent / "data" / "grab_fares.json"
 from app.providers.ors import PROFILES, Profile, Router
 
 MODE_BY_PROFILE: dict[Profile, str] = {
@@ -75,6 +82,7 @@ async def build_leg(
     origin: tuple[float, float],
     dest: tuple[float, float],
     currency: str = "USD",
+    country: str | None = None,
 ) -> Leg:
     options: list[TransportOption] = []
     for profile in PROFILES:
@@ -97,6 +105,10 @@ async def build_leg(
         # ORS has no transit profile in the free tier, so transit is derived from the drive leg.
         options.append(_estimate_transit(drive))
     recommended, rationale = recommend(options)
+    # Added after recommend() so a fare estimate is never the recommendation.
+    grab = _estimate_grab(drive, country) if drive else None
+    if grab:
+        options.append(grab)
     return Leg(
         from_place_id=from_id,
         to_place_id=to_id,
@@ -106,10 +118,50 @@ async def build_leg(
     )
 
 
+@lru_cache
+def _grab_fares() -> dict[str, dict[str, Any]]:
+    data = json.loads(GRAB_FARES_PATH.read_text(encoding="utf-8"))
+    return {name.lower(): fare for name, fare in data["countries"].items()}
+
+
+def _estimate_grab(drive: TransportOption, country: str | None) -> TransportOption | None:
+    fare = _grab_fares().get((country or "").strip().lower())
+    if fare is None:
+        return None
+    km, minutes = drive.distance_m / 1000, drive.duration_s / 60
+    low, high = (
+        max(
+            fare["minimum"], fare["base"][i] + fare["per_km"][i] * km + fare["per_min"][i] * minutes
+        )
+        for i in (0, 1)
+    )
+    return TransportOption(
+        mode="grab",
+        distance_m=drive.distance_m,
+        duration_s=drive.duration_s,
+        cost=round(low, 2),
+        cost_high=round(high, 2),
+        currency=fare["currency"],
+        approximate=True,
+    )
+
+
 def _in_currency(option: TransportOption, currency: str) -> TransportOption:
-    # A currency without a static rate keeps USD; the option says which it is.
     try:
-        cost = round(convert(option.cost, "USD", currency), 2)
+        return _converted(option, currency)
     except UnknownCurrency:
+        # A currency without a static rate falls back to USD; the option says which it is.
+        return _converted(option, "USD")
+
+
+def _converted(option: TransportOption, currency: str) -> TransportOption:
+    if option.currency == currency.upper():
         return option
-    return option.model_copy(update={"cost": cost, "currency": currency.upper()})
+
+    def to(amount: float) -> float:
+        return round(convert(amount, option.currency, currency), 2)
+
+    high = None if option.cost_high is None else to(option.cost_high)
+    return option.model_copy(
+        update={"cost": to(option.cost), "cost_high": high, "currency": currency.upper()}
+    )
