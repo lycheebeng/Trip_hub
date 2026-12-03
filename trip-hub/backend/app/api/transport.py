@@ -89,7 +89,7 @@ async def list_legs(
         list[Annotated[int, Field(gt=0)]] | None, Query(min_length=2, max_length=8)
     ] = None,
 ) -> list[Leg]:
-    get_owned_trip(db, trip_id)
+    trip = get_owned_trip(db, trip_id)
     if place_ids is not None:
         stops = _selected_stops(db, trip_id, place_ids)
     else:
@@ -109,7 +109,9 @@ async def list_legs(
     try:
         async with asyncio.timeout(ROUTE_TIMEOUT_SECONDS if place_ids is not None else None):
             for (from_id, origin), (to_id, dest) in itertools.pairwise(stops.items()):
-                legs.append(await build_leg(routing, from_id, to_id, origin, dest))
+                legs.append(
+                    await build_leg(routing, from_id, to_id, origin, dest, trip.home_currency)
+                )
     except TimeoutError as err:
         logger.warning("Selected-route transport calculation timed out")
         raise HTTPException(

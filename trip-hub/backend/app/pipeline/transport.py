@@ -2,6 +2,7 @@
 
 from pydantic import BaseModel
 
+from app.lib.fx import UnknownCurrency, convert
 from app.providers.ors import PROFILES, Profile, Router
 
 MODE_BY_PROFILE: dict[Profile, str] = {
@@ -24,7 +25,9 @@ class TransportOption(BaseModel):
     mode: str
     distance_m: float
     duration_s: float
-    cost_usd: float
+    cost: float
+    cost_high: float | None = None  # set only for fare ranges
+    currency: str = "USD"
     approximate: bool = False
 
 
@@ -60,7 +63,7 @@ def _estimate_transit(drive: TransportOption) -> TransportOption:
         mode="transit",
         distance_m=drive.distance_m,
         duration_s=drive.duration_s * TRANSIT_SLOWDOWN + TRANSIT_WAIT_S,
-        cost_usd=round(TRANSIT_BASE_COST + TRANSIT_COST_PER_KM * km, 2),
+        cost=round(TRANSIT_BASE_COST + TRANSIT_COST_PER_KM * km, 2),
         approximate=True,
     )
 
@@ -71,6 +74,7 @@ async def build_leg(
     to_id: int,
     origin: tuple[float, float],
     dest: tuple[float, float],
+    currency: str = "USD",
 ) -> Leg:
     options: list[TransportOption] = []
     for profile in PROFILES:
@@ -84,7 +88,7 @@ async def build_leg(
                 mode=mode,
                 distance_m=round(result.distance_m),
                 duration_s=round(result.duration_s),
-                cost_usd=cost,
+                cost=cost,
                 approximate=result.approximate,
             )
         )
@@ -96,7 +100,16 @@ async def build_leg(
     return Leg(
         from_place_id=from_id,
         to_place_id=to_id,
-        options=options,
+        options=[_in_currency(o, currency) for o in options],
         recommended=recommended,
         rationale=rationale,
     )
+
+
+def _in_currency(option: TransportOption, currency: str) -> TransportOption:
+    # A currency without a static rate keeps USD; the option says which it is.
+    try:
+        cost = round(convert(option.cost, "USD", currency), 2)
+    except UnknownCurrency:
+        return option
+    return option.model_copy(update={"cost": cost, "currency": currency.upper()})

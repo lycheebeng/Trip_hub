@@ -28,7 +28,7 @@ function legs(order: number[]): Leg[] {
     rationale: 'Fixture recommendation',
     options: [{
       mode: id === 3 ? 'cycle' : 'walk', duration_s: 600, distance_m: 1000,
-      cost_usd: 0, approximate: false,
+      cost: 0, cost_high: null, currency: 'USD', approximate: false,
     }],
   }))
 }

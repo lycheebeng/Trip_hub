@@ -4,7 +4,9 @@ export type TransportOption = {
   mode: string
   distance_m: number
   duration_s: number
-  cost_usd: number
+  cost: number
+  cost_high: number | null
+  currency: string
   approximate: boolean
 }
 

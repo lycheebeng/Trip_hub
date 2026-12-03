@@ -61,6 +61,7 @@ available or infer unverified historical usage.
 | 2026-12-03 | #10 Country field and currency auto-fill | Browser country names; only FX-table currencies fill in |
 | 2026-12-03 | #11 Map frames the trip's country | Box from the cached Nominatim lookup; world view on failure |
 | 2026-12-03 | Checkpoint after #9-#11 | Browser e2e green; country bounds reply null, not 404 |
+| 2026-12-03 | #12 Transport costs in the trip's currency | Static FX conversion in the API; USD when no rate |
 
 ## Entries
 

@@ -20,8 +20,8 @@ export default function GettingAround({
   const [attempt, setAttempt] = useState(0)
   const canRoute = places.filter(p => p.lat !== null && p.lng !== null).length >= 2
   const description = route
-    ? `Following Route ${route.rank}. Transport is recommended for each leg; route rankings remain driving-only. Costs are estimates in USD.`
-    : 'Following your itinerary order. Costs are estimates in USD.'
+    ? `Following Route ${route.rank}. Transport is recommended for each leg; route rankings remain driving-only.`
+    : 'Following your itinerary order.'
 
   useEffect(() => {
     if (!canRoute) return

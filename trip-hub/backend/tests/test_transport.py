@@ -56,7 +56,23 @@ async def test_far_hop_drives_and_costs_fuel() -> None:
     result = await leg(FAR)
     assert result.recommended == "drive"
     drive = next(o for o in result.options if o.mode == "drive")
-    assert drive.cost_usd == 12.0  # 80 km * 0.15
+    assert (drive.cost, drive.currency, drive.cost_high) == (12.0, "USD", None)  # 80 km * 0.15
+
+
+async def test_costs_are_converted_to_the_trip_currency() -> None:
+    usd = await leg(FAR)
+    sgd = await build_leg(FakeRouter(FAR), 1, 2, (0.0, 0.0), (0.0, 0.1), currency="SGD")
+    for a, b in zip(usd.options, sgd.options, strict=True):
+        assert b.currency == "SGD"
+        assert b.cost == pytest.approx(round(a.cost * 1.35, 2))
+    assert {o.mode: o.cost for o in sgd.options}["walk"] == 0
+    assert (sgd.recommended, sgd.rationale) == (usd.recommended, usd.rationale)
+
+
+async def test_currency_without_a_rate_keeps_usd() -> None:
+    result = await build_leg(FakeRouter(FAR), 1, 2, (0.0, 0.0), (0.0, 0.1), currency="VND")
+    drive = next(o for o in result.options if o.mode == "drive")
+    assert (drive.cost, drive.currency) == (12.0, "USD")
 
 
 async def test_transit_is_marked_approximate() -> None:
@@ -114,6 +130,22 @@ def test_legs_endpoint_orders_by_day_caches_and_skips_unlocated(client: TestClie
     assert len(legs) == 1
     assert legs[0]["recommended"] == "walk"
     assert fake.calls == 3
+
+
+def test_legs_endpoint_prices_in_the_trip_currency(client: TestClient) -> None:
+    trip_id = client.post("/trips", json={"name": "T", "home_currency": "SGD"}).json()["id"]
+    session = next(app.dependency_overrides[get_db]())
+    session.add_all(
+        [
+            Place(trip_id=trip_id, name="A", lat=0.0, lng=0.0, status="ok", day=1),
+            Place(trip_id=trip_id, name="B", lat=0.0, lng=0.01, status="ok", day=2),
+        ]
+    )
+    session.commit()
+    app.dependency_overrides[get_router] = lambda: FakeRouter(FAR)
+    options = client.get(f"/trips/{trip_id}/legs").json()[0]["options"]
+    assert {o["currency"] for o in options} == {"SGD"}
+    assert next(o for o in options if o["mode"] == "drive")["cost"] == pytest.approx(16.2)
 
 
 def test_legs_endpoint_reports_routing_failure_as_502(client: TestClient) -> None:
