@@ -31,7 +31,7 @@ function FitBounds({ places, trip }: { places: Located[]; trip?: Trip }) {
     if (hasPlaces || !trip?.region) return
     let current = true
     getCountryBounds(trip.id)
-      .then((b) => current && map.fitBounds([[b.south, b.west], [b.north, b.east]]))
+      .then((b) => current && b && map.fitBounds([[b.south, b.west], [b.north, b.east]]))
       .catch(() => {})
     return () => { current = false }
   }, [map, hasPlaces, trip?.id, trip?.region])

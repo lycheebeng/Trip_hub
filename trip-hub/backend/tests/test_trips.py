@@ -151,15 +151,17 @@ def test_country_bounds_come_from_the_geocoder_and_are_cached(client: TestClient
     assert inner.queries == ["Singapore"]
 
 
-def test_country_bounds_404_without_a_country_or_a_box(client: TestClient) -> None:
+def test_country_bounds_null_without_a_country_or_a_box(client: TestClient) -> None:
+    # 200 + null, not 404: browsers log every 404 as a console error.
     inner = CountingGeocoder([])
     use_cached(inner)
     no_region = client.post("/trips", json={"name": "Nowhere"}).json()
     unknown = client.post("/trips", json={"name": "X", "region": "Atlantis"}).json()
 
-    assert client.get(f"/trips/{no_region['id']}/country-bounds").status_code == 404
-    assert client.get(f"/trips/{unknown['id']}/country-bounds").status_code == 404
+    for trip in (no_region, unknown):
+        response = client.get(f"/trips/{trip['id']}/country-bounds")
+        assert (response.status_code, response.json()) == (200, None)
     inner.results = [SINGAPORE.model_copy(update={"bbox": None})]
     boxless = client.post("/trips", json={"name": "Y", "region": "Somewhere"}).json()
-    assert client.get(f"/trips/{boxless['id']}/country-bounds").status_code == 404
+    assert client.get(f"/trips/{boxless['id']}/country-bounds").json() is None
     assert client.get("/trips/999/country-bounds").status_code == 404

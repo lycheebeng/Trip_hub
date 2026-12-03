@@ -86,8 +86,11 @@ describe('TripMap', () => {
     vi.unstubAllGlobals()
   })
 
-  it('keeps the world view without an error when the lookup fails', async () => {
-    const fetchMock = vi.fn(async () => new Response('{}', { status: 404 }))
+  it.each([
+    ['no box', () => new Response('null', { status: 200 })],
+    ['a failed lookup', () => new Response('{}', { status: 503 })],
+  ])('keeps the world view without an error for %s', async (_case, reply) => {
+    const fetchMock = vi.fn(async () => reply())
     vi.stubGlobal('fetch', fetchMock)
     const fitBounds = vi.spyOn(Map.prototype, 'fitBounds')
     render(<TripMap places={[]} trip={trip} />)

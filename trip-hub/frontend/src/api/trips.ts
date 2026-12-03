@@ -32,6 +32,6 @@ export const createTrip = (trip: NewTrip) =>
 
 export type CountryBounds = { south: number; north: number; west: number; east: number }
 
-export const getCountryBounds = (id: number) => request<CountryBounds>(`/trips/${id}/country-bounds`)
+export const getCountryBounds = (id: number) => request<CountryBounds | null>(`/trips/${id}/country-bounds`)
 
 export const deleteTrip =(id: number) => request<void>(`/trips/${id}`, { method: 'DELETE' })

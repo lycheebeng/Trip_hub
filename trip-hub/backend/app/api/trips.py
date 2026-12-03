@@ -30,21 +30,24 @@ def list_trips(db: DbSession) -> list[Trip]:
     return list(db.scalars(query))
 
 
-@router.get("/{trip_id}/country-bounds", response_model=CountryBounds)
+@router.get("/{trip_id}/country-bounds", response_model=CountryBounds | None)
 async def country_bounds(
     trip_id: int, db: DbSession, geocoder: Annotated[Geocoder, Depends(get_geocoder)]
-) -> CountryBounds:
-    """Box for the map to frame before any place is located; looked up by the trip's country."""
+) -> CountryBounds | None:
+    """Box for the map to frame before any place is located; null when there is none.
+
+    Null rather than 404 because browsers log every 404 as a console error.
+    """
     trip = get_owned_trip(db, trip_id)
     if not trip.region:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Trip has no country")
+        return None
     try:
         results = await geocoder.search(trip.region)
     except GeocodeError as err:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Geocoder unavailable") from err
     box = next((r.bbox for r in results if r.bbox), None)
     if box is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Country not found")
+        return None
     return CountryBounds(south=box[0], north=box[1], west=box[2], east=box[3])
 
 

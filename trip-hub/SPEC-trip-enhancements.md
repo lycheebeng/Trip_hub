@@ -56,7 +56,7 @@ Small usability changes requested by the user:
 ## Success criteria
 - Country: label reads "Country"; the input is linked to a datalist containing e.g. "Japan" and "Singapore"; free text ("Paris, France") is submitted as `region`.
 - Currency auto-fill: choosing "Singapore" sets Currency to SGD; "France" sets EUR; a country without a rate (e.g. "Vietnam") leaves Currency unchanged; editing Currency afterwards keeps the user's value.
-- Map: a trip with a country and no located places calls the bounds endpoint and frames the returned box; a trip with located places fits the places. Backend (fake geocoder): bounding box for a known name, 404 for no result, repeat request served from cache.
+- Map: a trip with a country and no located places calls the bounds endpoint and frames the returned box; a trip with located places fits the places. Backend (fake geocoder): bounding box for a known name, null (HTTP 200, not 404, which browsers log as a console error) for no country or no result, repeat request served from cache.
 - Sources: with one source there is no remove button; after adding a second, removing source 1 leaves one box with source 2's text labeled "Source 1"; import sends only the remaining sources.
 - Transport currency: a trip in SGD gets drive/transit costs equal to the USD formula Ã— 1.35 with `currency="SGD"`; a trip whose currency has no rate gets USD; walk/cycle stay 0; recommendations unchanged.
 - Grab: a Singapore leg of 5 km / 15 min yields 7.00â€“12.75 SGD; a Malaysia leg below the minimum yields at least 5 MYR; a Singapore leg on a EUR trip is converted; a non-table or missing country has no `grab` option.
