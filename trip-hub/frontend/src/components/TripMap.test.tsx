@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { Map } from 'leaflet'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Place } from '../api/imports'
+import type { Trip } from '../api/trips'
 import TripMap from './TripMap'
 
 afterEach(cleanup)
@@ -58,5 +59,42 @@ describe('TripMap', () => {
     expect(paths[0].getAttribute('fill')).not.toBe(paths[1].getAttribute('fill'))
     expect(paths[0].getAttribute('stroke')).toBe('#ffffff')
     expect(paths[1].getAttribute('stroke')).toBe('#000000')
+  })
+
+  const trip: Trip = {
+    id: 7, name: 'SG', region: 'Singapore', start_date: null, end_date: null,
+    home_currency: 'SGD', created_at: '2026-12-03T00:00:00Z',
+  }
+  const bounds = { south: 1.13, north: 1.47, west: 103.6, east: 104.1 }
+
+  it("frames the trip's country when no place is located", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify(bounds), { status: 200 }))
+    vi.stubGlobal('fetch', fetchMock)
+    const fitBounds = vi.spyOn(Map.prototype, 'fitBounds')
+    render(<TripMap places={[]} trip={trip} />)
+    await waitFor(() => expect(fitBounds).toHaveBeenCalledWith([[1.13, 103.6], [1.47, 104.1]]))
+    expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining('/trips/7/country-bounds'), expect.anything())
+    fitBounds.mockRestore()
+    vi.unstubAllGlobals()
+  })
+
+  it('fits the places, not the country, once places are located', () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify(bounds), { status: 200 }))
+    vi.stubGlobal('fetch', fetchMock)
+    render(<TripMap places={[place({})]} trip={trip} />)
+    expect(fetchMock).not.toHaveBeenCalled()
+    vi.unstubAllGlobals()
+  })
+
+  it('keeps the world view without an error when the lookup fails', async () => {
+    const fetchMock = vi.fn(async () => new Response('{}', { status: 404 }))
+    vi.stubGlobal('fetch', fetchMock)
+    const fitBounds = vi.spyOn(Map.prototype, 'fitBounds')
+    render(<TripMap places={[]} trip={trip} />)
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled())
+    expect(fitBounds).not.toHaveBeenCalled()
+    expect(screen.queryByRole('alert')).toBeNull()
+    fitBounds.mockRestore()
+    vi.unstubAllGlobals()
   })
 })

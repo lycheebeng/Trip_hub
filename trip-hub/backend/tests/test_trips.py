@@ -1,12 +1,19 @@
+from typing import Annotated
+
+from fastapi import Depends
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select
+from sqlalchemy.orm import Session
 
 from app.db import get_db
+from app.deps import get_geocoder
 from app.main import app
 from app.models.booking import Booking
 from app.models.expense import Expense
 from app.models.place import ImportRun, Place
 from app.models.trip import Trip
+from app.providers.geocode_cache import CachedGeocoder
+from app.providers.nominatim import GeoCandidate
 from app.seed import seed_demo
 
 
@@ -104,3 +111,55 @@ def test_deleted_trip_id_is_not_reused(client: TestClient) -> None:
     replacement = client.post("/trips", json={"name": "New trip"})
     assert replacement.status_code == 201
     assert replacement.json()["id"] > created["id"]
+
+
+class CountingGeocoder:
+    def __init__(self, results: list[GeoCandidate]) -> None:
+        self.results = results
+        self.queries: list[str] = []
+
+    async def search(self, query: str, country_code: str | None = None) -> list[GeoCandidate]:
+        self.queries.append(query)
+        return self.results
+
+
+SINGAPORE = GeoCandidate(
+    provider_id="relation/1",
+    display_name="Singapore",
+    lat=1.35,
+    lng=103.8,
+    bbox=(1.13, 1.47, 103.6, 104.1),
+)
+
+
+def use_cached(inner: CountingGeocoder) -> None:
+    def cached(db: Annotated[Session, Depends(get_db)]) -> CachedGeocoder:
+        return CachedGeocoder(inner, db)
+
+    app.dependency_overrides[get_geocoder] = cached
+
+
+def test_country_bounds_come_from_the_geocoder_and_are_cached(client: TestClient) -> None:
+    inner = CountingGeocoder([SINGAPORE])
+    use_cached(inner)
+    trip = client.post("/trips", json={"name": "SG", "region": "Singapore"}).json()
+
+    for _ in range(2):
+        response = client.get(f"/trips/{trip['id']}/country-bounds")
+        assert response.status_code == 200
+        assert response.json() == {"south": 1.13, "north": 1.47, "west": 103.6, "east": 104.1}
+    assert inner.queries == ["Singapore"]
+
+
+def test_country_bounds_404_without_a_country_or_a_box(client: TestClient) -> None:
+    inner = CountingGeocoder([])
+    use_cached(inner)
+    no_region = client.post("/trips", json={"name": "Nowhere"}).json()
+    unknown = client.post("/trips", json={"name": "X", "region": "Atlantis"}).json()
+
+    assert client.get(f"/trips/{no_region['id']}/country-bounds").status_code == 404
+    assert client.get(f"/trips/{unknown['id']}/country-bounds").status_code == 404
+    inner.results = [SINGAPORE.model_copy(update={"bbox": None})]
+    boxless = client.post("/trips", json={"name": "Y", "region": "Somewhere"}).json()
+    assert client.get(f"/trips/{boxless['id']}/country-bounds").status_code == 404
+    assert client.get("/trips/999/country-bounds").status_code == 404

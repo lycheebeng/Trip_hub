@@ -59,6 +59,7 @@ available or infer unverified historical usage.
 | 2026-12-03 | Trip enhancements spec and plan | Fork issues #9-#13; Grab range from guides, browser country names |
 | 2026-12-03 | #9 Remove a source box | At least one box stays; labels renumber |
 | 2026-12-03 | #10 Country field and currency auto-fill | Browser country names; only FX-table currencies fill in |
+| 2026-12-03 | #11 Map frames the trip's country | Box from the cached Nominatim lookup; world view on failure |
 
 ## Entries
 

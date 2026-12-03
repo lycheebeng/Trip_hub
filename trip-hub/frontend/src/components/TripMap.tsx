@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { CircleMarker, MapContainer, Popup, TileLayer, useMap } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 import type { Place } from '../api/imports'
+import { getCountryBounds, type Trip } from '../api/trips'
 
 const DAY_COLORS = ['#225b46', '#ac612d', '#326a91', '#864975', '#796817', '#008080', '#735b4d']
 const UNSCHEDULED_COLOR = '#808080'
@@ -15,19 +16,29 @@ function dayColor(day: number | null): string {
 type Located = Place & { lat: number; lng: number }
 
 // A child of MapContainer can reach the map via useMap(); here it re-frames the view when places change.
-function FitBounds({ places }: { places: Located[] }) {
+function FitBounds({ places, trip }: { places: Located[]; trip?: Trip }) {
   const map = useMap()
+  const hasPlaces = places.length > 0
   useEffect(() => {
-    if (places.length === 0) return
+    if (!hasPlaces) return
     map.fitBounds(
       places.map((p) => [p.lat, p.lng] as [number, number]),
       { padding: [30, 30], maxZoom: 14 },
     )
-  }, [map, places])
+  }, [map, places, hasPlaces])
+  // With nothing located yet, frame the trip's country; on any failure keep the world view.
+  useEffect(() => {
+    if (hasPlaces || !trip?.region) return
+    let current = true
+    getCountryBounds(trip.id)
+      .then((b) => current && map.fitBounds([[b.south, b.west], [b.north, b.east]]))
+      .catch(() => {})
+    return () => { current = false }
+  }, [map, hasPlaces, trip?.id, trip?.region])
   return null
 }
 
-export default function TripMap({ places }: { places: Place[] }) {
+export default function TripMap({ places, trip }: { places: Place[]; trip?: Trip }) {
   // Places that failed geocoding have no coordinates, so they cannot be drawn.
   const located = places.filter((p): p is Located => p.lat !== null && p.lng !== null)
   const days = [...new Set(located.map((p) => p.day))].sort((a, b) => (a ?? Infinity) - (b ?? Infinity))
@@ -40,7 +51,7 @@ export default function TripMap({ places }: { places: Place[] }) {
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
           attribution="&copy; OpenStreetMap contributors"
         />
-        <FitBounds places={located} />
+        <FitBounds places={located} trip={trip} />
         {located.map((p) => (
           <CircleMarker
             key={p.id}

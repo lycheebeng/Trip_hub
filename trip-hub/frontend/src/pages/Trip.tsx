@@ -44,7 +44,7 @@ export default function Trip({ trip }: { trip: TripType }) {
           <div className="section-heading">
             <div><h2 id="map-title">Places on the map</h2><p className="muted">A little perspective on your plans.</p></div>
           </div>
-          <TripMap places={places} />
+          <TripMap places={places} trip={trip} />
           <p className="map-help">Select a marker for details. Dashed rings mark places that need attention.</p>
         </section>
       </div>

@@ -55,6 +55,18 @@ async def test_nominatim_parses_rows_and_sends_user_agent() -> None:
     assert seen[0].url.params["countrycodes"] == "au"
 
 
+async def test_nominatim_parses_bounding_box_when_present() -> None:
+    row = {"osm_type": "relation", "osm_id": 9, "display_name": "Singapore", "lat": "1.35"}
+    rows = [
+        {**row, "lon": "103.8", "boundingbox": ["1.13", "1.47", "103.6", "104.1"]},
+        {**row, "osm_id": 10, "lon": "103.8"},
+    ]
+    geocoder = nominatim(httpx.MockTransport(lambda r: httpx.Response(200, json=rows)))
+    results = await geocoder.search("Singapore")
+    assert results[0].bbox == (1.13, 1.47, 103.6, 104.1)
+    assert results[1].bbox is None
+
+
 async def test_nominatim_http_error_raises() -> None:
     geocoder = nominatim(httpx.MockTransport(lambda r: httpx.Response(503)))
     with pytest.raises(GeocodeError):

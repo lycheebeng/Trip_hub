@@ -30,4 +30,8 @@ export const listTrips = () => request<Trip[]>('/trips')
 export const createTrip = (trip: NewTrip) =>
   request<Trip>('/trips', { method: 'POST', body: JSON.stringify(trip) })
 
-export const deleteTrip = (id: number) => request<void>(`/trips/${id}`, { method: 'DELETE' })
+export type CountryBounds = { south: number; north: number; west: number; east: number }
+
+export const getCountryBounds = (id: number) => request<CountryBounds>(`/trips/${id}/country-bounds`)
+
+export const deleteTrip =(id: number) => request<void>(`/trips/${id}`, { method: 'DELETE' })

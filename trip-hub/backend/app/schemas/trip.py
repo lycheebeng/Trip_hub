@@ -18,6 +18,13 @@ class TripCreate(BaseModel):
         return self
 
 
+class CountryBounds(BaseModel):
+    south: float
+    north: float
+    west: float
+    east: float
+
+
 class TripRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

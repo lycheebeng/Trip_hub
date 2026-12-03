@@ -21,6 +21,12 @@ class GeoCandidate(BaseModel):
     lng: float
     country_code: str | None = None
     importance: float = 0.0
+    # Nominatim order: south, north, west, east.
+    bbox: tuple[float, float, float, float] | None = None
+
+
+def _bbox(box: list[str] | None) -> tuple[float, float, float, float] | None:
+    return (float(box[0]), float(box[1]), float(box[2]), float(box[3])) if box else None
 
 
 class Geocoder(Protocol):
@@ -76,6 +82,7 @@ class NominatimGeocoder:
                     lng=float(row["lon"]),
                     country_code=(row.get("address") or {}).get("country_code"),
                     importance=float(row.get("importance", 0.0)),
+                    bbox=_bbox(row.get("boundingbox")),
                 )
                 for row in rows
             ]

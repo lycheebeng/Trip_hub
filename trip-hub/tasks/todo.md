@@ -176,7 +176,7 @@ Plan: `plan.md` · Spec: `../SPEC.md`
 ### Trip enhancements (2026-12-03, spec `SPEC-trip-enhancements.md`, fork issues)
 - [x] #9 Import: remove a source box (at least one remains).
 - [x] #10 Country field with type-ahead and currency auto-fill.
-- [ ] #11 Map frames the trip's country when it has no mapped places.
+- [x] #11 Map frames the trip's country when it has no mapped places.
 - [ ] Checkpoint: all gates green after #9-#11.
 - [ ] #12 Transport costs in the trip's currency.
 - [ ] #13 Grab fare range (SG/MY/TH). Depends on #12.
