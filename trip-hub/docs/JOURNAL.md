@@ -56,6 +56,8 @@ available or infer unverified historical usage.
 | 2026-12-02 | First CI run on the fork | Started manually; all four jobs green at 13d0315 |
 | 2026-12-03 | Branch protection on fork master | Require the four CI checks; admins bypass so direct pushes still work |
 | 2026-12-03 | Push-triggered CI confirmed | Owner confirmed workflows; push of 6185d47 ran CI on its own, all green |
+| 2026-12-03 | Trip enhancements spec and plan | Fork issues #9-#13; Grab range from guides, browser country names |
+| 2026-12-03 | #9 Remove a source box | At least one box stays; labels renumber |
 
 ## Entries
 

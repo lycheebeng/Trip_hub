@@ -104,15 +104,26 @@ export default function Import({
       </div>
       <form onSubmit={handleImport}>
         {sources.map((text, index) => (
-          <label key={index}>
-            Source {index + 1}
-            <textarea
-              rows={5}
-              value={text}
-              onChange={(e) => updateSource(index, e.target.value)}
-              placeholder="Paste an itinerary, notes or a table"
-            />
-          </label>
+          <div key={index}>
+            <label>
+              Source {index + 1}
+              <textarea
+                rows={5}
+                value={text}
+                onChange={(e) => updateSource(index, e.target.value)}
+                placeholder="Paste an itinerary, notes or a table"
+              />
+            </label>
+            {sources.length > 1 && (
+              <button
+                className="secondary"
+                type="button"
+                onClick={() => setSources((current) => current.filter((_, i) => i !== index))}
+              >
+                Remove source {index + 1}
+              </button>
+            )}
+          </div>
         ))}
         <div className="form-actions">
         <button className="secondary" type="button" onClick={() => setSources((current) => [...current, ''])}>

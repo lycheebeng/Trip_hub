@@ -113,6 +113,29 @@ describe('Import', () => {
     expect(screen.getByText('Already in trip')).toBeInTheDocument()
   })
 
+  it('removes a source box, renumbers the rest and always keeps one', async () => {
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) =>
+      init?.method === 'POST'
+        ? json({ run: { id: 1, model: 'm', sources_count: 1, places_count: 0, llm_calls: 1, tokens: 1, latency_ms: 1, failed_sources: [] }, places: [] }, 201)
+        : json([]))
+    vi.stubGlobal('fetch', fetchMock)
+    render(<Import trip={trip} />)
+    expect(screen.queryByRole('button', { name: /Remove source/ })).not.toBeInTheDocument()
+
+    await userEvent.type(screen.getByLabelText('Source 1'), 'first')
+    await userEvent.click(screen.getByRole('button', { name: 'Add another source' }))
+    await userEvent.type(screen.getByLabelText('Source 2'), 'second')
+    await userEvent.click(screen.getByRole('button', { name: 'Remove source 1' }))
+
+    expect(screen.getByLabelText('Source 1')).toHaveValue('second')
+    expect(screen.queryByLabelText('Source 2')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Remove source/ })).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Import places' }))
+    const post = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')
+    expect(JSON.parse(String(post?.[1]?.body)).sources).toEqual([{ label: 'Source 1', text: 'second' }])
+  })
+
   it('keeps the import button disabled while the box is empty', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => json([])))
     render(<Import trip={trip} />)
