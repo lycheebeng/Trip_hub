@@ -91,3 +91,21 @@ labels, publish remotely or claim human sign-off.
 Each slice gets focused tests and applicable lint/types/build checks before its
 commit. Finish with full checks and review. Docker execution, live vision and
 human checkpoints remain explicitly blocked until their prerequisites are available.
+
+## Trip enhancements (2026-12-03)
+
+Source spec: `SPEC-trip-enhancements.md` (approved 2026-12-03). Tasks tracked as fork issues on `lycheebeng/Trip_hub` (see `todo.md`); one commit per issue with `Fixes #N`.
+
+Decisions: country names from `Intl.DisplayNames` + checked-in ISO codes (no dependency); currency map limited to currencies in `fx_rates.json`; country box from Nominatim `boundingbox`, stored inside the existing JSON cache (no schema change); transport costs converted in the backend with the existing `convert`; Grab figures in a checked-in data file with sources.
+
+Order (independent first, riskier backend later; each leaves the app working):
+1. Remove a source (frontend only).
+2. Country field with type-ahead and currency auto-fill (frontend only).
+3. Map frames the trip's country (backend endpoint + map).
+4. Transport costs in the trip's currency (API field change + UI).
+5. Grab fare range (depends on 4).
+Checkpoint after 3 and after 5: all gates green, then review with `agent-skills:code-review-and-quality`.
+
+Risks: old geocode cache rows have no bounding box (country lookup falls back to world view); renaming `cost_usd` touches e2e assertions; Grab figures are third-party estimates (shown as a labeled range).
+
+Issues: #9 remove source, #10 country + currency, #11 country map, #12 trip-currency costs, #13 Grab range.

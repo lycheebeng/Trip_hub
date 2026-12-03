@@ -172,3 +172,12 @@ Plan: `plan.md` · Spec: `../SPEC.md`
 - [x] #8 A saved place is joined by at most one place per import; best claim wins, others are new (option B, user-approved).
 - [x] #7 Test client on `httpx2` (approved dev dependency); deprecation warning is now a test error.
 - [x] GitHub Actions on the fork: first run (manual dispatch) green at `13d0315`, all four jobs ([run 46903292576](https://github.com/lycheebeng/Trip_hub/actions/runs/46903292576)). After the owner confirmed workflows, push `6185d47` (2026-12-03) started CI on its own: all four jobs green (run 46935375781).
+
+### Trip enhancements (2026-12-03, spec `SPEC-trip-enhancements.md`, fork issues)
+- [ ] #9 Import: remove a source box (at least one remains).
+- [ ] #10 Country field with type-ahead and currency auto-fill.
+- [ ] #11 Map frames the trip's country when it has no mapped places.
+- [ ] Checkpoint: all gates green after #9-#11.
+- [ ] #12 Transport costs in the trip's currency.
+- [ ] #13 Grab fare range (SG/MY/TH). Depends on #12.
+- [ ] Checkpoint: all gates green; review with `agent-skills:code-review-and-quality`; journal; no push without approval.
