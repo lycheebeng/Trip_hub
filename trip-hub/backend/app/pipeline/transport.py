@@ -105,7 +105,7 @@ async def build_leg(
         # ORS has no transit profile in the free tier, so transit is derived from the drive leg.
         options.append(_estimate_transit(drive))
     recommended, rationale = recommend(options)
-    # Added after recommend() so a fare estimate is never the recommendation.
+    # recommend() only weighs walk, cycle, transit and drive, so a fare estimate is never chosen.
     grab = _estimate_grab(drive, country) if drive else None
     if grab:
         options.append(grab)
