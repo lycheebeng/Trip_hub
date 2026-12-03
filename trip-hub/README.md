@@ -218,7 +218,11 @@ branch-protection checks; local checks do not prove CI green.
   No live traffic, opening hours, parking, visit duration or mixed-mode optimization.
 - Keyless OSRM driving by default; optional ORS. Walk/cycle without ORS, transit,
   costs and straight-line fallbacks are estimates, visibly labeled.
-- Static illustrative FX, not live exchange rates or accounting-grade money.
+- Static illustrative FX, not live exchange rates or accounting-grade money. Transport
+  costs are shown in the trip's currency (USD when it has no rate).
+- Grab fare ranges (Singapore, Malaysia, Thailand only) come from a checked-in table of
+  third-party figures (`backend/app/data/grab_fares.json`, checked 2026-12-03): a planning
+  range without surge, tolls or fees, never a quote and never recommended.
 - Single-user/local showcase, not a hardened public service.
 - Docker/PostgreSQL execution, live vision and human release sign-off remain open.
 

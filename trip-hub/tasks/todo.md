@@ -180,4 +180,4 @@ Plan: `plan.md` · Spec: `../SPEC.md`
 - [x] Checkpoint: all gates green after #9-#11 (browser e2e included).
 - [x] #12 Transport costs in the trip's currency.
 - [x] #13 Grab fare range (SG/MY/TH). Depends on #12.
-- [ ] Checkpoint: all gates green; review with `agent-skills:code-review-and-quality`; journal; no push without approval.
+- [x] Checkpoint: all gates green; review with `agent-skills:code-review-and-quality`; journal; no push without approval. _(push pending user approval)_

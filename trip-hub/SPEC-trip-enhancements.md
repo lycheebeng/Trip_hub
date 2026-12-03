@@ -1,6 +1,6 @@
 # Spec Delta: Country field, removable sources, Grab estimate, local-currency costs
 
-Status: approved (2026-12-03); tracked in fork issues #9-#13
+Status: implemented (2026-12-03); fork issues #9-#13
 
 ## Objective
 Small usability changes requested by the user:

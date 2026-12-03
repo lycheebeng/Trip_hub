@@ -63,6 +63,7 @@ available or infer unverified historical usage.
 | 2026-12-03 | Checkpoint after #9-#11 | Browser e2e green; country bounds reply null, not 404 |
 | 2026-12-03 | #12 Transport costs in the trip's currency | Static FX conversion in the API; USD when no rate |
 | 2026-12-03 | #13 Grab fare range (SG/MY/TH) | Checked-in fare table; range converted to trip currency, never recommended |
+| 2026-12-03 | Checkpoint after #12-#13 | Review approved; comment fix; README, HANDOFF and spec status updated |
 
 ## Entries
 
