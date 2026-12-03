@@ -40,6 +40,9 @@ services:
   ollama:
     image: ollama/ollama:latest
     profiles: ["llm"]
+    environment:
+      # The 4k default silently drops the start of long itineraries.
+      OLLAMA_CONTEXT_LENGTH: "16384"
     ports:
       - "127.0.0.1:11434:11434"
     volumes:

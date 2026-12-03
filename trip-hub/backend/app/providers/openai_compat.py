@@ -4,6 +4,8 @@ import httpx
 
 from app.providers.llm import Completion, LLMError, Messages, Usage
 
+MAX_CHARS_PER_TOKEN = 8
+
 
 class OpenAICompatBackend:
     """Any server exposing POST {base_url}/chat/completions: Ollama, OpenAI, Gemini, Azure."""
@@ -56,11 +58,20 @@ class OpenAICompatBackend:
             raise LLMError(f"LLM request to {self._url} failed: {err}") from err
 
         token_usage = data.get("usage") or {}
+        prompt_tokens = token_usage.get("prompt_tokens", 0)
+        prompt_chars = sum(len(" ".join(str(m["content"]).split())) for m in messages)
+        # Ollama silently drops the start of a prompt longer than its context; text runs ~3-4 chars/token.
+        if prompt_tokens and prompt_chars / prompt_tokens > MAX_CHARS_PER_TOKEN:
+            raise LLMError(
+                f"The model server kept only {prompt_tokens} prompt tokens of {prompt_chars} characters, "
+                "so the start of the text was cut off. Raise the server's context, for Ollama "
+                "OLLAMA_CONTEXT_LENGTH=16384, and restart it."
+            )
         return Completion(
             text=text,
             usage=Usage(
                 model=self.model,
-                prompt_tokens=token_usage.get("prompt_tokens", 0),
+                prompt_tokens=prompt_tokens,
                 completion_tokens=token_usage.get("completion_tokens", 0),
                 latency_ms=(time.perf_counter() - started) * 1000,
             ),

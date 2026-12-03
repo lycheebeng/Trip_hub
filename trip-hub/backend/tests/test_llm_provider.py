@@ -106,6 +106,35 @@ async def test_openai_compat_backend_wraps_http_errors() -> None:
         await backend.complete([{"role": "user", "content": "hi"}])
 
 
+def reporting_prompt_tokens(prompt_tokens: int | None) -> OpenAICompatBackend:
+    usage = {} if prompt_tokens is None else {"usage": {"prompt_tokens": prompt_tokens}}
+    reply = {"choices": [{"message": {"content": GOOD}}], **usage}
+    client = httpx.AsyncClient(
+        transport=httpx.MockTransport(lambda r: httpx.Response(200, json=reply))
+    )
+    return OpenAICompatBackend("http://local/v1", "qwen", client=client)
+
+
+LONG_ITINERARY = "\n".join(
+    f"Day {i}: visit Synthetic Museum {i} in Testville." for i in range(1, 501)
+)
+
+
+async def test_prompt_cut_off_by_the_server_is_an_llm_error() -> None:
+    # Measured on Ollama with a 4k context: ~10k tokens of text arrived as 2,050.
+    backend = reporting_prompt_tokens(2050)
+    with pytest.raises(LLMError, match="OLLAMA_CONTEXT_LENGTH"):
+        await backend.complete([{"role": "user", "content": LONG_ITINERARY}])
+
+
+@pytest.mark.parametrize("prompt_tokens", [10329, None])
+async def test_whole_prompt_or_unknown_usage_is_accepted(prompt_tokens: int | None) -> None:
+    completion = await reporting_prompt_tokens(prompt_tokens).complete(
+        [{"role": "user", "content": LONG_ITINERARY}]
+    )
+    assert completion.text == GOOD
+
+
 async def test_image_is_attached_to_the_original_user_message_on_every_retry() -> None:
     bodies: list[dict[str, object]] = []
 

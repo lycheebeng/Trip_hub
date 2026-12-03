@@ -67,7 +67,12 @@ npm run dev
 ```
 
 Run an **already installed** Ollama separately with `ollama serve`; import needs
-the configured model to be installed. Native backend settings read environment
+the configured model to be installed. Give Ollama a 16k context, or it silently
+drops the start of long itineraries (the import then fails with a message naming
+`OLLAMA_CONTEXT_LENGTH`): run
+`[Environment]::SetEnvironmentVariable('OLLAMA_CONTEXT_LENGTH', '16384', 'User')`
+once, then quit and restart Ollama. This adds about 0.7 GB of memory while the
+model is loaded. A host Ollama used from Compose needs the same setting. Native backend settings read environment
 variables or `backend\.env`, not the parent `trip-hub\.env`. Restart the API after
 backend/configuration changes. SQLite is the local convenience path; Compose
 uses PostgreSQL.
