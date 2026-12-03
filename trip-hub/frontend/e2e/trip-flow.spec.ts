@@ -33,7 +33,7 @@ test('sample, three-source import, routes, bookings, expenses and run history', 
   await test.step('Import three sources into a new trip', async () => {
     const library = page.getByRole('complementary', { name: 'Trip library' })
     await library.getByLabel('Name', { exact: true }).fill('Paris demo')
-    await library.getByLabel('Region', { exact: true }).fill('Paris, France')
+    await library.getByLabel('Country', { exact: true }).fill('Paris, France')
     await library.getByLabel('Currency', { exact: true }).fill('EUR')
     await library.getByRole('button', { name: 'Add trip', exact: true }).click()
     await page.getByRole('button', { name: 'Open Paris demo', exact: true }).click()

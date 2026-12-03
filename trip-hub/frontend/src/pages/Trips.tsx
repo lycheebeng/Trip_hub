@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { createTrip, deleteTrip, listTrips, type Trip } from '../api/trips'
+import { COUNTRY_NAMES, currencyForCountry } from '../countries'
 
 export default function Trips({
   onSelect, selectedId, onDeleted,
@@ -92,8 +93,20 @@ export default function Trips({
         </label>
         <div className="short-fields">
         <label>
-          Region
-          <input placeholder="e.g. Japan" value={region} onChange={(e) => setRegion(e.target.value)} />
+          Country
+          <input
+            placeholder="e.g. Japan"
+            list="country-options"
+            value={region}
+            onChange={(e) => {
+              setRegion(e.target.value)
+              const match = currencyForCountry(e.target.value)
+              if (match) setCurrency(match)
+            }}
+          />
+          <datalist id="country-options">
+            {COUNTRY_NAMES.map((country) => <option key={country} value={country} />)}
+          </datalist>
         </label>
         <label>
           Currency

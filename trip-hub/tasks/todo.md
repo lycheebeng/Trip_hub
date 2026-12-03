@@ -175,7 +175,7 @@ Plan: `plan.md` · Spec: `../SPEC.md`
 
 ### Trip enhancements (2026-12-03, spec `SPEC-trip-enhancements.md`, fork issues)
 - [x] #9 Import: remove a source box (at least one remains).
-- [ ] #10 Country field with type-ahead and currency auto-fill.
+- [x] #10 Country field with type-ahead and currency auto-fill.
 - [ ] #11 Map frames the trip's country when it has no mapped places.
 - [ ] Checkpoint: all gates green after #9-#11.
 - [ ] #12 Transport costs in the trip's currency.

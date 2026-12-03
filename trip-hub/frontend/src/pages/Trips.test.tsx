@@ -49,6 +49,43 @@ describe('Trips', () => {
     expect(await screen.findByText(/^Paris/)).toBeInTheDocument()
   })
 
+  it('suggests countries and fills in the currency when one has a rate', async () => {
+    mockFetch(() => json([]))
+    render(<Trips />)
+    await screen.findByText('No trips yet.')
+    const country = screen.getByLabelText('Country') as HTMLInputElement
+    const currency = screen.getByLabelText('Currency')
+    expect(country.list?.querySelector('option[value="Japan"]')).not.toBeNull()
+    expect(country.list?.querySelector('option[value="Singapore"]')).not.toBeNull()
+
+    await userEvent.type(country, 'Singapore')
+    expect(currency).toHaveValue('SGD')
+    await userEvent.clear(country)
+    await userEvent.type(country, 'france')
+    expect(currency).toHaveValue('EUR')
+    await userEvent.clear(country)
+    await userEvent.type(country, 'Vietnam')
+    expect(currency).toHaveValue('EUR')
+
+    await userEvent.clear(currency)
+    await userEvent.type(currency, 'VND')
+    expect(currency).toHaveValue('VND')
+  })
+
+  it('submits free text in the Country field as the region', async () => {
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) =>
+      init?.method === 'POST' ? json({ ...existing, id: 3, name: 'Paris', region: 'Paris, France' }, 201) : json([]))
+    vi.stubGlobal('fetch', fetchMock)
+    render(<Trips />)
+    await screen.findByText('No trips yet.')
+    await userEvent.type(screen.getByLabelText('Name'), 'Paris')
+    await userEvent.type(screen.getByLabelText('Country'), 'Paris, France')
+    await userEvent.click(screen.getByRole('button', { name: 'Add trip' }))
+    await screen.findByRole('button', { name: 'Open Paris' })
+    const post = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')
+    expect(JSON.parse(String(post?.[1]?.body))).toMatchObject({ region: 'Paris, France', home_currency: 'USD' })
+  })
+
   it('removes a trip after delete', async () => {
     const onDeleted = vi.fn()
     mockFetch((_url, init) =>

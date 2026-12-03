@@ -58,6 +58,7 @@ available or infer unverified historical usage.
 | 2026-12-03 | Push-triggered CI confirmed | Owner confirmed workflows; push of 6185d47 ran CI on its own, all green |
 | 2026-12-03 | Trip enhancements spec and plan | Fork issues #9-#13; Grab range from guides, browser country names |
 | 2026-12-03 | #9 Remove a source box | At least one box stays; labels renumber |
+| 2026-12-03 | #10 Country field and currency auto-fill | Browser country names; only FX-table currencies fill in |
 
 ## Entries
 
