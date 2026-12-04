@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from PIL import Image
 from pypdf import PdfWriter
 
+from app.config import settings
 from app.deps import get_llm, get_vision_factory
 from app.main import app
 from app.pipeline import bookings as booking_pipeline
@@ -180,7 +181,11 @@ def test_image_upload_uses_vision_not_text_and_saves_booking(
     assert text_backend.requests == []
 
 
-def test_valid_image_without_vision_configuration_has_actionable_error(client: TestClient) -> None:
+def test_valid_image_without_vision_configuration_has_actionable_error(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # settings loads backend/.env; a locally configured vision model must not leak in.
+    monkeypatch.setattr(settings, "llm_vision_model", "")
     trip_id = new_trip(client)
     response = client.post(
         f"/trips/{trip_id}/bookings/upload",
