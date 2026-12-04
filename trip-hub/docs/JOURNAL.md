@@ -65,6 +65,7 @@ available or infer unverified historical usage.
 | 2026-12-03 | #13 Grab fare range (SG/MY/TH) | Checked-in fare table; range converted to trip currency, never recommended |
 | 2026-12-03 | Checkpoint after #12-#13 | Review approved; comment fix; README, HANDOFF and spec status updated |
 | 2026-12-04 | #14 Long itineraries cut off by Ollama's 4k context | `OLLAMA_CONTEXT_LENGTH=16384`; cut-off now an explicit LLMError |
+| 2026-12-04 | #15 Gitleaks action v3 (Node 24) | Pinned to the v3.0.0 commit; parent #1 closed on request |
 
 ## Entries
 

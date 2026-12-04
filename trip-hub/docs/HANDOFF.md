@@ -49,10 +49,9 @@ Local travel-planning showcase: merge itineraries, review/map places, compare ro
 - PowerShell: pass commit messages with `git commit -F <file>` written without a BOM; double quotes inside `-m @'...'@` break argument passing, and piping to `git commit -F -` adds a BOM.
 
 ## Next steps
-1. Close fork parent #1 if satisfied (agents must not close parents).
-2. Gitleaks action still targets Node.js 20 (GitHub forces Node 24 and warns); bump its pinned commit when a Node 24 release exists (CI change: ask first).
-3. Optional: measure saved-place matching in the eval (needs new gold cases; gold-label changes need approval).
-4. Remaining gates, separately: live vision, human gold/location review, demo video. Keep legacy orphan recovery deferred unless explicitly authorized.
+1. Fork parent #1 closed by the owner's request (2026-12-04). Gitleaks action moved to v3.0.0 (Node 24, fork #15, owner-approved CI change).
+2. Optional: measure saved-place matching in the eval (needs new gold cases; gold-label changes need approval).
+3. Remaining gates, separately: live vision, human gold/location review, demo video. Keep legacy orphan recovery deferred unless explicitly authorized.
 
 ## Rules to follow
 - The repository `CLAUDE.md` is authoritative: skill routing per job, regression first, journal with **Skills used**, ask before schema/dependency/CI/gold-label changes, no push without explicit approval in the current conversation.
