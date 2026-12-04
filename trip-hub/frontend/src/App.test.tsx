@@ -23,10 +23,12 @@ it('only clears the workspace when its selected trip is deleted', async () => {
   expect(screen.getByRole('heading', { level: 1, name: 'Kyoto' })).toBeInTheDocument()
 
   await userEvent.click(screen.getByRole('button', { name: 'Delete Lisbon' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Yes, delete trip' }))
   await waitFor(() => expect(screen.queryByRole('button', { name: 'Open Lisbon' })).not.toBeInTheDocument())
   expect(screen.getByRole('heading', { level: 1, name: 'Kyoto' })).toBeInTheDocument()
 
   await userEvent.click(screen.getByRole('button', { name: 'Delete Kyoto' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Yes, delete trip' }))
   expect(await screen.findByRole('heading', { level: 1, name: 'Your plans, all together.' })).toBeInTheDocument()
   expect(screen.queryByRole('heading', { name: 'Bookings' })).not.toBeInTheDocument()
 })

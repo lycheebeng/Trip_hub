@@ -14,6 +14,7 @@ export default function Trips({
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [confirmingId, setConfirmingId] = useState<number | null>(null)
 
   // A controlled input: React state is the single source of truth for what the field shows.
   const [name, setName] = useState('')
@@ -76,11 +77,18 @@ export default function Trips({
                 <strong>{trip.name}</strong>
                 <span>{trip.region || 'Destination to be decided'} / {trip.home_currency}</span>
               </button>
-              <button className="quiet danger trip-delete" aria-label={`Delete ${trip.name}`} onClick={() => handleDelete(trip.id)}>
+              <button className="quiet danger trip-delete" aria-label={`Delete ${trip.name}`} aria-expanded={confirmingId === trip.id} onClick={() => setConfirmingId(trip.id)}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                   <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7" />
                 </svg>
               </button>
+              {confirmingId === trip.id && (
+                <div className="warning trip-confirm" role="group" aria-label={`Confirm deleting ${trip.name}`}>
+                  <p>Delete this trip with all its places, bookings and expenses? This cannot be undone.</p>
+                  <button type="button" className="danger" onClick={() => { setConfirmingId(null); void handleDelete(trip.id) }}>Yes, delete trip</button>{' '}
+                  <button type="button" className="secondary" autoFocus onClick={() => setConfirmingId(null)}>Cancel</button>
+                </div>
+              )}
             </li>
           ))}
         </ul>

@@ -30,6 +30,9 @@
 .trip-choice strong { overflow-wrap: anywhere; font-size: 0.875rem; }
 .trip-choice span { font-size: 0.75rem; color: var(--muted); font-weight: 400; }
 .trip-delete { flex: none; padding: 0.5rem; min-width: 2.5rem; }
+.trip-card:has(.trip-confirm) { flex-wrap: wrap; }
+.trip-confirm { flex-basis: 100%; padding: 0.75rem; border-radius: 0.5rem; font-size: 0.875rem; }
+.trip-confirm p { margin-bottom: 0.5rem; }
 .new-trip { display: grid; gap: 1rem; padding-top: 1.5rem; margin-top: 0.5rem; border-top: 1px solid var(--border); }
 .new-trip h3 { margin-bottom: 0.25rem; }
 .new-trip .short-fields { display: grid; grid-template-columns: minmax(0, 1fr) 5.5rem; gap: 0.75rem; }

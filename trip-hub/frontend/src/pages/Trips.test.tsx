@@ -86,6 +86,22 @@ describe('Trips', () => {
     expect(JSON.parse(String(post?.[1]?.body))).toMatchObject({ region: 'Paris, France', home_currency: 'USD' })
   })
 
+  it('asks before deleting a trip and keeps it on cancel', async () => {
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) =>
+      init?.method === 'DELETE' ? new Response(null, { status: 204 }) : json([existing]))
+    vi.stubGlobal('fetch', fetchMock)
+    render(<Trips />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete Japan 2027' }))
+
+    expect(screen.getByRole('group', { name: 'Confirm deleting Japan 2027' }))
+      .toHaveTextContent('places, bookings and expenses')
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+
+    expect(screen.queryByRole('group')).not.toBeInTheDocument()
+    expect(screen.getByText(/^Japan 2027/)).toBeInTheDocument()
+    expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'DELETE')).toBe(false)
+  })
+
   it('removes a trip after delete', async () => {
     const onDeleted = vi.fn()
     mockFetch((_url, init) =>
@@ -93,6 +109,7 @@ describe('Trips', () => {
     )
     render(<Trips onDeleted={onDeleted} />)
     await userEvent.click(await screen.findByRole('button', { name: 'Delete Japan 2027' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Yes, delete trip' }))
 
     await waitFor(() => expect(screen.queryByText(/^Japan 2027/)).not.toBeInTheDocument())
     expect(onDeleted).toHaveBeenCalledWith(existing.id)
@@ -103,6 +120,7 @@ describe('Trips', () => {
     mockFetch((_url, init) => init?.method === 'DELETE' ? json({}, 500) : json([existing]))
     render(<Trips onDeleted={onDeleted} />)
     await userEvent.click(await screen.findByRole('button', { name: 'Delete Japan 2027' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Yes, delete trip' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not delete trip')
     expect(screen.getByText(/^Japan 2027/)).toBeInTheDocument()
     expect(onDeleted).not.toHaveBeenCalled()
