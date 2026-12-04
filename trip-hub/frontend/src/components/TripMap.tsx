@@ -3,15 +3,9 @@ import { CircleMarker, MapContainer, Popup, TileLayer, useMap } from 'react-leaf
 import 'leaflet/dist/leaflet.css'
 import type { Place } from '../api/imports'
 import { getCountryBounds, type Trip } from '../api/trips'
+import { dayColor } from '../dayColors'
 
-const DAY_COLORS = ['#225b46', '#ac612d', '#326a91', '#864975', '#796817', '#008080', '#735b4d']
-const UNSCHEDULED_COLOR = '#808080'
-const FLAGGED_COLOR = '#000000'
-
-function dayColor(day: number | null): string {
-  if (day === null) return UNSCHEDULED_COLOR
-  return DAY_COLORS[(day - 1 + DAY_COLORS.length) % DAY_COLORS.length]
-}
+const FLAGGED_COLOR = '#d64545' // --red: same flag mark as the Plan list
 
 type Located = Place & { lat: number; lng: number }
 
@@ -57,7 +51,7 @@ export default function TripMap({ places, trip }: { places: Place[]; trip?: Trip
             key={p.id}
             center={[p.lat, p.lng]}
             radius={flagged(p) ? 11 : 8}
-            // Flagged places get a larger marker with a thick, dashed black ring so they stand out.
+            // Flagged places get a larger marker with a thick, dashed red ring so they stand out.
             pathOptions={{
               fillColor: dayColor(p.day),
               fillOpacity: 0.85,

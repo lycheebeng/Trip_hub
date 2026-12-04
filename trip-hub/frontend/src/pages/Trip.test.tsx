@@ -42,6 +42,10 @@ function mockApi(onLegs: (ids: number[], signal?: AbortSignal | null) => Promise
       return new Response(null, { status: 204 })
     }
     if (parsed.pathname.endsWith('/route-recommendations')) return json(recommendations)
+    if (parsed.pathname.endsWith('/import')) return json({
+      run: { id: 9, model: 'm', sources_count: 1, places_count: 0, llm_calls: 1, tokens: 42, latency_ms: 1500, failed_sources: [] },
+      places: [],
+    }, 201)
     if (parsed.pathname.endsWith('/places')) return json(savedPlaces)
     if (parsed.pathname.endsWith('/runs')) return json({ items: [], next_offset: null })
     if (parsed.pathname.endsWith('/legs')) {
@@ -71,6 +75,90 @@ async function findRoutes() {
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
+  history.replaceState(null, '', '/')
+})
+
+it('shows the trip as tabs, Plan first, and switches panels and the hash on click', async () => {
+  mockApi()
+  render(<Trip trip={trip} />)
+  const user = userEvent.setup()
+  expect(screen.getAllByRole('tab').map(t => t.textContent)).toEqual(['Plan', 'Bookings', 'Expenses', 'AI runs'])
+  expect(screen.getByRole('tab', { name: 'Plan' })).toHaveAttribute('aria-selected', 'true')
+  expect(screen.queryByRole('navigation', { name: 'Trip sections' })).not.toBeInTheDocument()
+  expect(screen.getByRole('tabpanel')).toHaveAccessibleName('Plan')
+
+  await user.click(screen.getByRole('tab', { name: 'Expenses' }))
+  expect(screen.getByRole('tab', { name: 'Expenses' })).toHaveAttribute('aria-selected', 'true')
+  expect(screen.getAllByRole('tabpanel')).toHaveLength(1)
+  expect(screen.getByRole('tabpanel')).toHaveAccessibleName('Expenses')
+  expect(window.location.hash).toBe('#expenses')
+  await user.click(screen.getByRole('tab', { name: 'AI runs' }))
+  expect(window.location.hash).toBe('#ai-runs')
+})
+
+it('keeps tokens out of every tab but AI runs, and links the import notice there', async () => {
+  mockApi()
+  render(<Trip trip={trip} />)
+  const user = userEvent.setup()
+  await user.click(await screen.findByRole('button', { name: 'Add itinerary' }))
+  await user.type(screen.getByLabelText('Source 1'), 'Day 1: A')
+  await user.click(screen.getByRole('button', { name: 'Import places' }))
+  await user.click(await screen.findByRole('link', { name: 'See the AI run' }))
+  expect(screen.getByRole('tabpanel')).toHaveAccessibleName('AI runs')
+  for (const panel of screen.getAllByRole('tabpanel', { hidden: true })) {
+    if (panel.id !== 'panel-ai-runs') expect(panel).not.toHaveTextContent(/tokens/i)
+  }
+})
+
+it('mounts the map only while Plan is open', async () => {
+  mockApi()
+  history.replaceState(null, '', '#bookings')
+  render(<Trip trip={trip} />)
+  expect(screen.queryByRole('region', { name: 'Places on the map', hidden: true })).not.toBeInTheDocument()
+  await userEvent.setup().click(screen.getByRole('tab', { name: 'Plan' }))
+  expect(screen.getByRole('region', { name: 'Places on the map' })).toBeInTheDocument()
+})
+
+it('opens the tab named in the hash, follows tab hash changes and ignores other anchors', async () => {
+  mockApi()
+  history.replaceState(null, '', '#expenses')
+  render(<Trip trip={trip} />)
+  expect(screen.getByRole('tabpanel')).toHaveAccessibleName('Expenses')
+  act(() => {
+    history.replaceState(null, '', '#bookings')
+    window.dispatchEvent(new HashChangeEvent('hashchange'))
+  })
+  expect(screen.getByRole('tabpanel')).toHaveAccessibleName('Bookings')
+  act(() => {
+    history.replaceState(null, '', '#workspace')
+    window.dispatchEvent(new HashChangeEvent('hashchange'))
+  })
+  expect(screen.getByRole('tabpanel')).toHaveAccessibleName('Bookings')
+})
+
+it('returns to Plan when Back reaches the entry with no hash', async () => {
+  mockApi()
+  history.replaceState(null, '', window.location.pathname)
+  render(<Trip trip={trip} />)
+  await userEvent.setup().click(screen.getByRole('tab', { name: 'Bookings' }))
+  act(() => {
+    history.replaceState(null, '', window.location.pathname) // what Back restores
+    window.dispatchEvent(new PopStateEvent('popstate'))
+  })
+  expect(screen.getByRole('tabpanel')).toHaveAccessibleName('Plan')
+})
+
+it('moves between tabs with the arrow keys, wrapping at the ends', async () => {
+  mockApi()
+  render(<Trip trip={trip} />)
+  const user = userEvent.setup()
+  await user.click(screen.getByRole('tab', { name: 'Plan' }))
+  await user.keyboard('{ArrowRight}')
+  expect(screen.getByRole('tab', { name: 'Bookings' })).toHaveFocus()
+  expect(screen.getByRole('tabpanel')).toHaveAccessibleName('Bookings')
+  await user.keyboard('{ArrowLeft}{ArrowLeft}')
+  expect(screen.getByRole('tab', { name: 'AI runs' })).toHaveFocus()
+  expect(window.location.hash).toBe('#ai-runs')
 })
 
 it('refreshes expenses after booking add, edit and removal without losing an expense draft', async () => {
@@ -99,19 +187,25 @@ it('refreshes expenses after booking add, edit and removal without losing an exp
   }))
   render(<Trip trip={trip} />)
   const user = userEvent.setup()
+  const open = async (name: string) => {
+    await user.click(screen.getByRole('tab', { name }))
+    return screen.getByRole('region', { name })
+  }
+  await open('Expenses')
   await user.type(screen.getByLabelText('Description'), 'Keep this draft')
-  const bookings = screen.getByRole('region', { name: 'Bookings' })
-  const expenses = screen.getByRole('region', { name: 'Expenses' })
+  let bookings = await open('Bookings')
   await user.type(screen.getByLabelText('Paste a confirmation'), 'Demo Hotel, USD 100')
   await user.click(within(bookings).getByRole('button', { name: 'Add booking' }))
-  expect(await within(expenses).findByText('Total: 100.00 USD')).toBeInTheDocument()
+  expect(await within(await open('Expenses')).findByText('Total: 100.00 USD')).toBeInTheDocument()
+  bookings = await open('Bookings')
   await user.click(within(bookings).getByRole('button', { name: 'Edit' }))
   await user.clear(screen.getByLabelText('Cost'))
   await user.type(screen.getByLabelText('Cost'), '120')
   await user.click(within(bookings).getByRole('button', { name: 'Save' }))
-  expect(await within(expenses).findByText('Total: 120.00 USD')).toBeInTheDocument()
+  expect(await within(await open('Expenses')).findByText('Total: 120.00 USD')).toBeInTheDocument()
+  bookings = await open('Bookings')
   await user.click(within(bookings).getByRole('button', { name: 'Remove' }))
-  expect(await within(expenses).findByText('No expenses yet.')).toBeInTheDocument()
+  expect(await within(await open('Expenses')).findByText('No expenses yet.')).toBeInTheDocument()
   expect(screen.getByLabelText('Description')).toHaveValue('Keep this draft')
 })
 

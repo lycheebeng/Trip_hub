@@ -181,3 +181,50 @@ Plan: `plan.md` · Spec: `../SPEC.md`
 - [x] #12 Transport costs in the trip's currency.
 - [x] #13 Grab fare range (SG/MY/TH). Depends on #12.
 - [x] Checkpoint: all gates green; review with `agent-skills:code-review-and-quality`; journal; no push without approval. _(push pending user approval)_
+
+### #17 Trip workspace redesign (spec `SPEC-trip-workspace-redesign.md`, plan in `plan.md`)
+Each slice starts with a failing test (`mattpocock-skills:tdd`). Verify each one with `npm test`, `npm run lint` and `npm run build` in `frontend/`.
+
+- [x] **0. Direction contract** (XS, no code)
+  - Write `impeccable surface-brief` with THESIS, OWN-WORLD, STORY, FIRST VIEWPORT, FORM (`seed:450e0221fc6cbba9`) and the FINISH line; read `reference/craft-floor.md`.
+  - Done when: the brief exists under `.impeccable/` (gitignored); nothing goes into source.
+- [x] **1. Tabs and hash state** (M) · Files: `pages/Trip.tsx`, `pages/Trip.test.tsx`, `App.css`
+  - The trip shows a tablist with Plan · Bookings · Expenses · AI runs, ARIA tabs and arrow keys. One panel is visible; the others stay mounted but `hidden`. The old anchor nav is removed.
+  - `#plan`, `#bookings`, `#expenses` and `#ai-runs` set the tab, and reload and back/forward restore it. A non-tab hash on load means Plan; after load, a non-tab hash such as `#workspace` leaves the tab unchanged.
+  - The map mounts only while Plan is active. Existing Trip tests are updated only to click the tab.
+- [x] **2. Import on demand, no tokens** (S) · Files: `pages/Import.tsx`, `pages/Import.test.tsx`
+  - With no places, the form shows. With places, an "Add itinerary" button opens it, and Close or a successful import hides it.
+  - The success notice has no token count and links to `#ai-runs`. Review and merge behaviour stay the same.
+  - Done when: no "tokens" or cost text appears outside the AI runs panel (checked in a Trip test).
+
+#### Checkpoint A: behaviour
+- [x] All frontend gates green; manual pass in `npm run dev`; review with the user.
+
+- [x] **3. Station Wayfinding tokens and shell** (M) · Files: `index.css`, `App.css`
+  - Custom properties set the palette (navy, white, signal yellow, red, teal), one type scale and one spacing rhythm.
+  - The header becomes a navy sign bar, and the Expenses total uses yellow. Existing rules use the tokens instead of literals.
+  - Done when: text contrast reaches AA for the token pairs used.
+- [x] **4. Shared day colour** (S) · Files: new `src/dayColors.ts` and `dayColors.test.ts`, `components/TripMap.tsx`
+  - `dayColor` is exported from one module. TripMap markers and legend use it, and a test pins day → colour.
+- [x] **5. Line-and-stop PlaceList** (M) · Files: `components/PlaceList.tsx`, `PlaceList.test.tsx`, `App.css`
+  - Each day is a line in `dayColor(day)` with places as ordered stops.
+  - Flagged places keep a visible marker that isn't colour alone, and the existing resolve and remove controls are unchanged.
+
+#### Checkpoint B: visual core
+- [x] Gates green; run `impeccable detect --json` on the changed files; review with the user.
+
+- [x] **6. Plan layout** (S) · Files: `pages/Trip.tsx`, `App.css`
+  - Summary counts sit under the title. The left column holds the itinerary, Best routes and Getting around; the right column holds a sticky map.
+  - The columns stack on narrow screens, with no horizontal overflow at 390 px.
+- [x] **7. Short welcome** (S) · Files: `App.tsx`, `App.test.tsx`, `App.css`
+  - With no trip selected, the page shows a short welcome with "Create a trip" pointing to `#trip-name`, and the planning steps are removed.
+- [x] **8. Finish** (M)
+  - Run `impeccable first-viewport` at 1440x900 into `.impeccable/review`.
+  - Run the `impeccable-finish-reviewer` agent and then the `impeccable-documenter` agent, which writes DESIGN.md and design.json.
+  - Re-critique with no P0/P1 except F1.
+  - Run the backend gates and `python -m evals.run --recorded --check`.
+  - Write the journal entry (`docs/journal/2026-12.md` and a `JOURNAL.md` row) and set the spec to `Status: implemented`.
+  - Review with `code-review-and-quality`, then make one commit `Fixes #17`.
+
+#### Checkpoint C: complete
+- [x] All spec success criteria met; the commit is local; no push without approval. _(backend pytest: 1 environmental failure from the local `.env`, see journal)_

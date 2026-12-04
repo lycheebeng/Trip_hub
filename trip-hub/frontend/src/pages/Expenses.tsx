@@ -169,7 +169,7 @@ export default function Expenses({ trip, bookingVersion = 0 }: { trip: Trip; boo
                   <td>{item.home_amount === null ? 'no rate' : item.home_amount.toFixed(2)}</td>
                   <td>
                     {item.source === 'expense' && (
-                      <button className="quiet danger" type="button" onClick={() => handleDelete(item.source_id)}>
+                      <button className="quiet" type="button" onClick={() => handleDelete(item.source_id)}>
                         Remove
                       </button>
                     )}

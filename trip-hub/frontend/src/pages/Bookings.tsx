@@ -94,7 +94,7 @@ function BookingRow({
       <button className="secondary" type="button" onClick={() => setEditing(true)}>
         Edit
       </button>
-      <button className="quiet danger" type="button" onClick={() => onDelete(booking.id)}>
+      <button className="quiet" type="button" onClick={() => onDelete(booking.id)}>
         Remove
       </button>
       </div>

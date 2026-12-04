@@ -58,7 +58,7 @@ describe('TripMap', () => {
     const paths = container.querySelectorAll('path.leaflet-interactive')
     expect(paths[0].getAttribute('fill')).not.toBe(paths[1].getAttribute('fill'))
     expect(paths[0].getAttribute('stroke')).toBe('#ffffff')
-    expect(paths[1].getAttribute('stroke')).toBe('#000000')
+    expect(paths[1].getAttribute('stroke')).toBe('#d64545') // flagged ring matches the Plan list's red dashed ring
   })
 
   const trip: Trip = {

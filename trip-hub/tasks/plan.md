@@ -109,3 +109,35 @@ Checkpoint after 3 and after 5: all gates green, then review with `agent-skills:
 Risks: old geocode cache rows have no bounding box (country lookup falls back to world view); renaming `cost_usd` touches e2e assertions; Grab figures are third-party estimates (shown as a labeled range).
 
 Issues: #9 remove source, #10 country + currency, #11 country map, #12 trip-currency costs, #13 Grab range.
+
+## Trip workspace redesign (2026-12-04, fork #17)
+
+Source spec: `SPEC-trip-workspace-redesign.md` (approved 2026-12-04). Tasks in `todo.md` under "#17". One local commit `Fixes #17` at the end (spec, PRODUCT.md, `.gitignore`, code); no push without approval.
+
+Decisions:
+- **All four tab panels stay mounted; inactive ones get `hidden`.** Import owns `places` and Bookings/Expenses/Runs fetch their own data, so unmounting would refetch and lose state such as the last import result. No lifting of `places` is needed.
+- **The map mounts only while Plan is active.** Leaflet measures a 0x0 box inside a `hidden` panel (load on `#expenses`, then open Plan = broken tiles). `places` live in Trip, so remounting the map is cheap.
+- **Tab hash in `Trip.tsx` via `hashchange`, no router.** On load, a non-tab hash means Plan. After that, only the four tab hashes change the tab, so the skip link and `#trips`, `#trip-name` and `#transport` still work. `App` remounts `Trip` per trip (`key={selected.id}`), and the tab is read from the URL on mount, so it survives switching trips.
+- **Import keeps owning the place list.** "Add itinerary" toggles the form inside `Import`: the form shows when there are no places, and closes on Close or after a successful import. This is smaller than splitting the component.
+- **One day-colour source:** `src/dayColors.ts` exports `dayColor(day)`, used by TripMap (markers, legend) and PlaceList (lines).
+- **Tokens before visuals:** the CSS custom properties (colours, type scale, spacing) land before the line diagram and layout, which use them.
+
+Order (each leaves the app working):
+0. The direction contract in Impeccable's surface brief, plus reading `craft-floor.md`. No code.
+1. Tabs and hash state.
+2. Import on demand; the success notice drops tokens and links to AI runs.
+3. Station Wayfinding tokens and the shell (navy bar).
+4. The shared day colour.
+5. The line-and-stop PlaceList.
+6. The Plan layout with a sticky map and summary counts.
+7. A short welcome.
+8. Finish: detect, first-viewport, finish-reviewer, documenter, re-critique, gates, journal, commit.
+
+Checkpoints: after 2 (behaviour), after 5 (visual core), after 8 (complete).
+
+| Risk | Impact | Mitigation |
+|------|--------|------------|
+| Existing Trip tests query elements now inside `hidden` panels | Med | Tests click the tab first. This is the only change allowed by the spec |
+| Leaflet in a hidden container | Med | Mount the map only on Plan (decision above); the slice-1 test loads on `#bookings` and then opens Plan |
+| Sticky map breaks at 390 px | Low | Stack the columns below the breakpoint; check that nothing overflows horizontally |
+| The Impeccable Stop hook fails on Windows | Low | Run `impeccable detect --json` by hand |

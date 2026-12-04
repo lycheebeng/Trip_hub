@@ -1,4 +1,6 @@
+import { useId, type CSSProperties } from 'react'
 import type { Place } from '../api/imports'
+import { dayColor } from '../dayColors'
 
 type Props = {
   places: Place[]
@@ -9,30 +11,32 @@ type Props = {
   onDelete: (placeId: number) => void
 }
 
-// Group places by trip day; places without a day go last.
-function groupByDay(places: Place[]): [string, Place[]][] {
-  const groups = new Map<string, Place[]>()
-  for (const place of places) {
-    const key = place.day === null ? 'Unscheduled' : `Day ${place.day}`
-    groups.set(key, [...(groups.get(key) ?? []), place])
-  }
+// Group places by trip day, in the order the days first appear.
+function groupByDay(places: Place[]): [number | null, Place[]][] {
+  const groups = new Map<number | null, Place[]>()
+  for (const place of places) groups.set(place.day, [...(groups.get(place.day) ?? []), place])
   return [...groups.entries()]
 }
 
 export default function PlaceList({ places, alreadyInTripIds = new Set(), onResolve, onDelete }: Props) {
+  const id = useId()
   if (places.length === 0) return <p className="empty-state">No places yet. Paste an itinerary above.</p>
 
   return (
     <div className="day-groups">
-      {groupByDay(places).map(([heading, group]) => (
-        <section className="day-group" key={heading}>
-          <h3>{heading}</h3>
-          <ul className="place-list">
+      {groupByDay(places).map(([day, group]) => (
+        // Each day is a line in its map colour; its places are the stops along it.
+        <section
+          className="day-group" key={day ?? 'unscheduled'} aria-labelledby={`${id}-${day}`}
+          style={{ '--line': dayColor(day) } as CSSProperties}
+        >
+          <h3 id={`${id}-${day}`}>{day === null ? 'Unscheduled' : `Day ${day}`}</h3>
+          <ol className="place-list">
             {group.map((place) => (
-              <li className="place-item" key={place.id}>
+              <li className="place-item" key={place.id} data-flagged={place.status !== 'ok' || place.day_conflict}>
                 <div className="place-heading">
                 <strong>{place.name}</strong>
-                <button className="quiet danger" aria-label={`Remove ${place.name}`} onClick={() => onDelete(place.id)}>Remove</button>
+                <button className="quiet" aria-label={`Remove ${place.name}`} onClick={() => onDelete(place.id)}>Remove</button>
                 </div>
                 {alreadyInTripIds.has(place.id) && <span className="badge">Already in trip</span>}
                 {place.provenance.length > 1 && <span className="muted">{place.provenance.length} sources</span>}
@@ -50,7 +54,7 @@ export default function PlaceList({ places, alreadyInTripIds = new Set(), onReso
                 )}
               </li>
             ))}
-          </ul>
+          </ol>
         </section>
       ))}
     </div>

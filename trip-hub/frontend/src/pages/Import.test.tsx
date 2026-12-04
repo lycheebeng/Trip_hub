@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Trip } from '../api/trips'
@@ -77,6 +77,7 @@ describe('Import', () => {
     render(<Import trip={trip} />)
     await screen.findByText('Louvre')
 
+    await userEvent.click(screen.getByRole('button', { name: 'Add itinerary' }))
     await userEvent.type(screen.getByLabelText('Source 1'), 'Louvre and Orsay')
     await userEvent.click(screen.getByRole('button', { name: 'Import places' }))
 
@@ -106,6 +107,7 @@ describe('Import', () => {
     await screen.findByText('Louvre')
     expect(screen.queryByText(/sources disagree on the day/)).not.toBeInTheDocument()
 
+    await userEvent.click(screen.getByRole('button', { name: 'Add itinerary' }))
     await userEvent.type(screen.getByLabelText('Source 1'), 'Day 3: Louvre')
     await userEvent.click(screen.getByRole('button', { name: 'Import places' }))
 
@@ -134,6 +136,37 @@ describe('Import', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Import places' }))
     const post = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')
     expect(JSON.parse(String(post?.[1]?.body)).sources).toEqual([{ label: 'Source 1', text: 'second' }])
+  })
+
+  it('opens the form on demand once the trip has places, and closes it after an import', async () => {
+    const saved = {
+      id: 5, name: 'Louvre', lat: 48.86, lng: 2.33, status: 'ok', day: 1, day_conflict: false,
+      candidates: [], provenance: [],
+    }
+    const run = {
+      id: 2, model: 'm', sources_count: 1, places_count: 1, llm_calls: 1, tokens: 42,
+      latency_ms: 1500, failed_sources: [],
+    }
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init?: RequestInit) =>
+      init?.method === 'POST'
+        ? json({ run, places: [{ ...saved, id: 6, name: 'Orsay', outcome: 'new' }] }, 201)
+        : json([saved])))
+    render(<Import trip={trip} />)
+    await screen.findByText('Louvre')
+    expect(screen.queryByLabelText('Source 1')).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Add itinerary' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(screen.queryByLabelText('Source 1')).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Add itinerary' }))
+    await userEvent.type(screen.getByLabelText('Source 1'), 'Orsay')
+    await userEvent.click(screen.getByRole('button', { name: 'Import places' }))
+    expect(await screen.findByText('Orsay')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Source 1')).not.toBeInTheDocument()
+    const notice = screen.getByRole('status')
+    expect(notice).not.toHaveTextContent(/tokens/)
+    expect(within(notice).getByRole('link', { name: 'See the AI run' })).toHaveAttribute('href', '#ai-runs')
   })
 
   it('keeps the import button disabled while the box is empty', async () => {

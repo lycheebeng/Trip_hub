@@ -5,6 +5,14 @@ import App from './App'
 
 afterEach(() => vi.unstubAllGlobals())
 
+it('greets with a short welcome that points to the new-trip form', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => new Response('[]', { headers: { 'Content-Type': 'application/json' } })))
+  render(<App />)
+  expect(screen.getByRole('link', { name: 'Create a trip' })).toHaveAttribute('href', '#trip-name')
+  expect(screen.queryByRole('list', { name: 'How Trip Hub works' })).not.toBeInTheDocument()
+  await screen.findByRole('status')
+})
+
 it('only clears the workspace when its selected trip is deleted', async () => {
   const trips = [
     { id: 1, name: 'Kyoto', region: 'Japan', home_currency: 'USD' },

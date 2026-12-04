@@ -4,26 +4,29 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 1rem;
-  padding: 1.125rem max(1.5rem, calc((100vw - 1488px) / 2));
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
+  padding: var(--space-4) max(var(--space-5), calc((100vw - 1488px) / 2));
+  border-bottom: 4px solid var(--signal);
+  background: var(--navy);
+  color: var(--surface);
+  /* Navy sign bar: the default teal focus ring is too dark here, so it turns signal yellow (9.5:1). */
+  --focus: var(--signal);
 }
-.brand { display: flex; align-items: center; gap: 0.625rem; font-size: 1.25rem; font-weight: 750; letter-spacing: -0.04em; }
-.brand svg { width: 2rem; height: 2rem; color: var(--brand); }
-.app-header nav { display: flex; gap: 1.5rem; font-size: 0.875rem; font-weight: 600; }
-.app-header nav a { padding: 0.5rem 0; text-decoration: none; }
+.brand { display: flex; align-items: center; gap: var(--space-3); font-size: var(--step-1); font-weight: 800; letter-spacing: -0.03em; }
+.brand svg { width: 2rem; height: 2rem; color: var(--signal); }
+.app-header nav { display: flex; gap: var(--space-5); font-size: var(--step--1); font-weight: 700; }
+.app-header nav a { padding: var(--space-2) 0; color: var(--surface); text-decoration: none; }
 .app-header nav a:hover { text-decoration: underline; }
-.connection-status { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--muted); font-size: 0.75rem; }
+.connection-status { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--on-navy-muted); font-size: var(--step--2); }
 .connection-status::before { content: ''; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--control-border); }
-.connection-status[data-status='ok']::before { background: var(--brand); }
-.connection-status[data-status='down'] { color: var(--danger); }
-.connection-status[data-status='down']::before { background: var(--danger); }
+.connection-status[data-status='ok']::before { background: var(--teal); }
+.connection-status[data-status='down'] { color: var(--on-navy-danger); }
+.connection-status[data-status='down']::before { background: var(--red); }
 .app-layout { display: grid; grid-template-columns: 17.5rem minmax(0, 1fr); gap: 2rem; max-width: 1536px; margin: 0 auto; padding: 2rem 1.5rem 3rem; }
 .trip-sidebar { align-self: start; }
 .trip-sidebar .section-heading { margin-bottom: 1rem; }
 .trip-library { display: grid; gap: 1rem; }
 .trip-list { display: grid; gap: 0.5rem; }
-.trip-card { display: flex; align-items: center; min-width: 0; padding: 0.25rem; border: 1px solid var(--border); border-radius: 0.625rem; background: var(--surface); }
+.trip-card { display: flex; align-items: center; min-width: 0; padding: 0.25rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
 .trip-card[data-selected='true'] { background: var(--brand-soft); border-color: var(--brand); }
 .trip-choice { flex: 1; display: grid; justify-items: start; justify-content: start; gap: 0.25rem; min-width: 0; padding: 0.75rem; background: transparent; color: var(--text); text-align: left; }
 .trip-choice:hover:not(:disabled) { background: var(--brand-soft); }
@@ -31,7 +34,7 @@
 .trip-choice span { font-size: 0.75rem; color: var(--muted); font-weight: 400; }
 .trip-delete { flex: none; padding: 0.5rem; min-width: 2.5rem; }
 .trip-card:has(.trip-confirm) { flex-wrap: wrap; }
-.trip-confirm { flex-basis: 100%; padding: 0.75rem; border-radius: 0.5rem; font-size: 0.875rem; }
+.trip-confirm { flex-basis: 100%; padding: 0.75rem; border-radius: var(--radius); font-size: 0.875rem; }
 .trip-confirm p { margin-bottom: 0.5rem; }
 .new-trip { display: grid; gap: 1rem; padding-top: 1.5rem; margin-top: 0.5rem; border-top: 1px solid var(--border); }
 .new-trip h3 { margin-bottom: 0.25rem; }
@@ -39,39 +42,41 @@
 .workspace { display: grid; align-content: start; gap: 1.5rem; }
 .workspace-heading { display: grid; gap: 0.5rem; padding: 0.25rem 0 0.5rem; }
 .workspace-heading h1 { overflow-wrap: anywhere; }
-.workspace-heading .eyebrow { color: var(--brand); }
 .workspace-heading .muted { max-width: 42rem; }
-.welcome-panel { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: 1.5rem; min-height: 23rem; padding: 2rem; background: #edf1e9; }
-.welcome-copy { display: grid; justify-items: start; gap: 1rem; }
-.welcome-copy h2 { max-width: 18rem; font: 500 2rem/1.2 Georgia, serif; letter-spacing: -0.025em; }
-.welcome-copy p { max-width: 25rem; color: var(--muted); font-size: 0.9375rem; }
-.journey-art { width: 100%; max-width: 20rem; justify-self: center; color: var(--brand); }
-.planning-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; padding: 0.5rem 0; }
-.planning-steps li { display: grid; align-content: start; gap: 0.5rem; }
-.planning-steps .step-number { font-family: Georgia, serif; font-size: 1.5rem; color: var(--brand); }
-.planning-steps strong { font-size: 0.9375rem; }
-.planning-steps p { font-size: 0.8125rem; color: var(--muted); }
-.workspace-nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; border-bottom: 1px solid var(--border); }
-.workspace-nav a { padding: 0.5rem 0 0.75rem; text-decoration: none; font-size: 0.875rem; font-weight: 600; border-bottom: 2px solid transparent; }
-.workspace-nav a:hover, .workspace-nav a:focus-visible { border-bottom-color: var(--brand); }
+.welcome-panel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.welcome-panel p { max-width: 36rem; }
+.trip-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; border-bottom: 1px solid var(--border); }
+.trip-tabs button { padding: 0.5rem 0 0.75rem; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; color: var(--text); font-size: 0.875rem; font-weight: 600; }
+.trip-tabs button:hover:not(:disabled) { background: transparent; border-bottom-color: var(--border); }
+.trip-tabs button[aria-selected='true'] { border-bottom: 3px solid var(--brand); color: var(--brand); font-weight: 800; }
+/* :not([hidden]) so display: grid never overrides the hidden attribute on inactive panels. */
+.trip-panel:not([hidden]) { display: grid; gap: 1.5rem; }
 .trip-summary { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; font-size: 0.8125rem; color: var(--muted); }
 .trip-summary strong { font-size: 1.25rem; color: var(--text); margin-right: 0.25rem; }
 .trip-summary .review-count, .trip-summary .review-count strong { color: var(--warning); }
-.trip-planning-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+/* Plan: work on the left, the map stays in view on the right while the column scrolls. */
+.trip-planning-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--space-5); align-items: start; }
+.plan-column { display: grid; gap: var(--space-5); min-width: 0; }
 .itinerary-panel > .notice, .itinerary-panel > [role='alert'] { margin-top: 1rem; }
 .itinerary-results { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
 .day-groups { display: grid; gap: 1.5rem; }
 .day-group h3 { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
-.day-group h3::before { content: ''; width: 0.5rem; height: 0.5rem; background: var(--brand); border-radius: 50%; }
-.place-list { display: grid; gap: 0.5rem; }
-.place-item { display: grid; gap: 0.5rem; padding: 0.75rem; border: 1px solid var(--border); border-radius: 0.5rem; }
+.day-group h3::before { content: ''; width: 1.25rem; height: 0.375rem; background: var(--line); }
+/* Line and stops: the day is a rail in its map colour (--line), each place a stop on it. */
+.place-list { position: relative; display: grid; gap: var(--space-2); padding-left: 1.75rem; }
+.place-item { position: relative; display: grid; gap: var(--space-2); padding: var(--space-2) 0; }
+/* Each leg runs from a stop's ring to the next stop's ring, so the line ends at the last stop. */
+.place-item:not(:last-child)::after { content: ''; position: absolute; left: -1.25rem; top: 1.6875rem; bottom: calc(-1 * (var(--space-2) + 0.6875rem)); width: 0.25rem; background: var(--line); }
+.place-item::before { content: ''; position: absolute; left: -1.625rem; top: 0.6875rem; width: 1rem; height: 1rem; border: 3px solid var(--line); border-radius: 50%; background: var(--surface); }
+/* Flagged stops change shape, not just colour: larger, dashed, red; the warning text sits beside them. */
+.place-item[data-flagged='true']::before { left: -1.75rem; top: 0.5625rem; width: 1.25rem; height: 1.25rem; border-style: dashed; border-color: var(--red); }
 .place-heading { display: flex; align-items: center; gap: 0.5rem; justify-content: space-between; }
 .place-heading strong { min-width: 0; overflow-wrap: anywhere; font-size: 0.875rem; }
 .place-heading button { padding: 0.5rem; font-size: 0.75rem; flex: none; }
 .candidate-choices { display: grid; gap: 0.5rem; }
 .candidate-choices button { justify-content: start; text-align: left; overflow-wrap: anywhere; }
 .map-panel { position: sticky; top: 1rem; }
-.map-canvas { height: 24rem; border-radius: 0.5rem; background: var(--brand-soft); z-index: 0; }
+.map-canvas { height: clamp(24rem, 65vh, 40rem); border-radius: var(--radius); background: var(--brand-soft); z-index: 0; }
 .trip-map { display: grid; gap: 0.75rem; }
 .map-legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; }
 .map-legend li { display: inline-flex; align-items: center; gap: 0.375rem; color: var(--muted); font-size: 0.75rem; }
@@ -83,21 +88,21 @@
 .transport-list > li:last-child { padding-bottom: 0; border-bottom: 0; }
 .recommendation { color: var(--brand); }
 .transport-options { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.transport-options li { padding: 0.5rem 0.75rem; border: 1px solid var(--border); border-radius: 0.375rem; font-size: 0.8125rem; }
+.transport-options li { padding: 0.5rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius); font-size: 0.8125rem; }
 .transport-options li[data-recommended='true'] { border-color: var(--brand); background: var(--brand-soft); }
 .route-planner { display: grid; gap: 1rem; }
 .route-planner > .section-heading { margin-bottom: 0; }
-.route-place-picker { min-width: 0; margin: 0; padding: 1rem; border: 1px solid var(--border); border-radius: 0.5rem; }
+.route-place-picker { min-width: 0; margin: 0; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius); }
 .route-place-picker legend { padding: 0 0.5rem; font-size: 0.875rem; font-weight: 600; }
 .route-place-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 0.5rem; }
-.route-place-option { display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; padding: 0.5rem; border-radius: 0.375rem; background: var(--page); }
+.route-place-option { display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; padding: 0.5rem; border-radius: var(--radius); background: var(--page); }
 .route-place-option input { width: 1.125rem; height: 1.125rem; min-height: 0; flex: none; accent-color: var(--brand); }
 .route-place-option span { overflow-wrap: anywhere; min-width: 0; }
 .route-place-option small { display: block; font-size: 0.75rem; color: var(--warning); font-weight: 400; }
 .route-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; }
 .route-controls label { flex: 1 1 14rem; min-width: 0; max-width: 26rem; }
 .route-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; }
-.route-result { display: grid; align-content: start; gap: 1rem; min-width: 0; padding: 1rem; border: 1px solid var(--border); border-radius: 0.5rem; overflow-wrap: anywhere; }
+.route-result { display: grid; align-content: start; gap: 1rem; min-width: 0; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius); overflow-wrap: anywhere; }
 .route-result:first-child { border-color: var(--brand); }
 .route-result[data-selected='true'] { background: var(--brand-soft); border-color: var(--brand); }
 .route-result button[aria-pressed='true'] { background: var(--brand); color: var(--surface); }
@@ -107,11 +112,10 @@
 .route-metrics dd { margin: 0.25rem 0 0; font-size: 1.125rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .route-stops { list-style: decimal; padding-left: 1.5rem; display: grid; gap: 0.5rem; font-size: 0.875rem; }
 .route-stops li::marker { color: var(--brand); font-weight: 600; }
-.trip-details { display: grid; gap: 1.5rem; }
 .booking-inputs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.75fr); gap: 1.5rem; align-items: start; }
-.file-upload { padding: 1.5rem 1rem; border: 1px dashed var(--control-border); border-radius: 0.5rem; background: var(--page); line-height: 1.6; }
+.file-upload { padding: 1.5rem 1rem; border: 1px dashed var(--control-border); border-radius: var(--radius); background: var(--page); line-height: 1.6; }
 .booking-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-.booking-row { display: grid; align-content: start; gap: 0.5rem; padding: 1rem; border: 1px solid var(--border); border-radius: 0.5rem; overflow-wrap: anywhere; }
+.booking-row { display: grid; align-content: start; gap: 0.5rem; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius); overflow-wrap: anywhere; }
 .booking-row strong { font-size: 0.9375rem; }
 .booking-edit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .booking-edit .form-actions { grid-column: 1 / -1; }
@@ -120,22 +124,21 @@
 .expense-form button { justify-self: start; }
 .expenses-panel > .empty-state, .expenses-panel > [role='alert'], .table-scroll { margin-top: 1.25rem; }
 .expenses-panel > .muted { margin-top: 1rem; font-size: 0.75rem; }
-.table-scroll { position: relative; max-width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 0.5rem; }
+.table-scroll { position: relative; max-width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
 .table-scroll table { width: 100%; min-width: 38rem; border-collapse: collapse; text-align: left; font-size: 0.8125rem; }
 .table-scroll th { padding: 0.75rem; background: var(--page); color: var(--muted); font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
 .table-scroll td { padding: 0.75rem; border-top: 1px solid var(--border); }
 .table-scroll td:nth-child(4), .table-scroll td:nth-child(5) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.table-scroll :is(th, td):is(:nth-child(4), :nth-child(5)) { text-align: right; }
 .table-scroll td:nth-child(2) { min-width: 10rem; overflow-wrap: anywhere; }
-.expense-total { display: grid; gap: 0.25rem; padding: 1rem; margin-top: 1rem; border-radius: 0.5rem; background: var(--brand-soft); color: var(--brand); font-size: 0.8125rem; }
-.expense-total strong { font-size: 1.25rem; font-weight: 600; }
+.expense-total { display: grid; gap: var(--space-1); padding: var(--space-4); margin-top: var(--space-4); border-radius: var(--radius); background: var(--signal); color: var(--navy); font-size: var(--step--1); }
+.expense-total strong { font-size: var(--step-1); font-weight: 800; font-variant-numeric: tabular-nums; }
 .totals-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin-top: 1.25rem; }
 .mini-totals h3 { font-size: 0.8125rem; margin-bottom: 0.5rem; }
 .mini-totals ul { display: grid; gap: 0.375rem; font-size: 0.8125rem; color: var(--muted); overflow-wrap: anywhere; }
 
 @media (max-width: 1100px) {
   .app-layout { grid-template-columns: 15rem minmax(0, 1fr); gap: 1.5rem; }
-  .welcome-panel { grid-template-columns: 1fr; min-height: auto; }
-  .journey-art { max-width: 14rem; }
   .trip-planning-grid { grid-template-columns: minmax(0, 1fr); }
   .map-panel { position: static; }
   .expense-form { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -149,14 +152,10 @@
   .trip-library { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .trip-library > .section-heading, .trip-library > [role='alert'], .trip-library > [role='status'] { grid-column: 1 / -1; }
   .new-trip { border: 0; margin: 0; padding: 0; }
-  .welcome-panel { grid-template-columns: minmax(0, 1fr) minmax(0, 0.7fr); padding: 1.5rem; }
-  .welcome-copy h2 { font-size: 1.75rem; }
 }
 @media (max-width: 480px) {
-  .trip-library, .welcome-panel, .planning-steps { grid-template-columns: minmax(0, 1fr); }
+  .trip-library { grid-template-columns: minmax(0, 1fr); }
   .new-trip { border-top: 1px solid var(--border); padding-top: 1rem; }
-  .planning-steps li { grid-template-columns: 2rem minmax(0, 1fr); column-gap: 0.75rem; }
-  .planning-steps .step-number { grid-row: span 2; }
   .map-canvas { height: 18rem; }
   .expense-form, .totals-grid { grid-template-columns: minmax(0, 1fr); }
   .booking-edit { grid-template-columns: minmax(0, 1fr); }

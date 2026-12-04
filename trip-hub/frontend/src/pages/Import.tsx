@@ -42,6 +42,9 @@ export default function Import({
   const [lastImported, setLastImported] = useState<ImportedPlace[]>([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [formOpen, setFormOpen] = useState(false)
+  // A trip with no places has nothing else to show, so the form is its content.
+  const showForm = formOpen || places.length === 0
 
   // Re-run whenever the selected trip changes: the dependency array lists what the effect reads.
   useEffect(() => {
@@ -69,6 +72,7 @@ export default function Import({
       setPlaces((current) => applyImported(current, result.places))
       setLastImported(result.places)
       setSources([''])
+      setFormOpen(false)
     } catch {
       setError('Import failed. Is the API (and the LLM) running?')
     } finally {
@@ -101,8 +105,9 @@ export default function Import({
           <h2 id="itinerary-title">Build your itinerary</h2>
           <p className="muted">Paste your ideas. We will find the places; you make the final call.</p>
         </div>
+        {!showForm && <button type="button" onClick={() => setFormOpen(true)}>Add itinerary</button>}
       </div>
-      <form onSubmit={handleImport}>
+      {showForm && <form onSubmit={handleImport}>
         {sources.map((text, index) => (
           <div key={index}>
             <label>
@@ -132,17 +137,20 @@ export default function Import({
         <button type="submit" disabled={busy || sources.every((s) => !s.trim())}>
           {busy ? 'Importing…' : 'Import places'}
         </button>
+        {places.length > 0 && (
+          <button className="secondary" type="button" onClick={() => setFormOpen(false)}>Close</button>
+        )}
         </div>
-      </form>
+      </form>}
 
       {error && <p role="alert">{error}</p>}
       {busy && <p className="notice" role="status">Finding places and checking locations. A local model can take a few minutes.</p>}
       {run && (
         <p className="notice" role="status">
-          Imported {run.places_count} places from {run.sources_count} sources ({run.tokens} tokens,{' '}
-          {(run.latency_ms / 1000).toFixed(1)}s): {countOutcome(lastImported, 'new')} new,{' '}
-          {countOutcome(lastImported, 'existing')} already in trip.
-          {run.failed_sources.length > 0 && ` Could not read: ${run.failed_sources.join(', ')}.`}
+          Imported {run.places_count} places from {run.sources_count} sources:{' '}
+          {countOutcome(lastImported, 'new')} new, {countOutcome(lastImported, 'existing')} already in trip.
+          {run.failed_sources.length > 0 && ` Could not read: ${run.failed_sources.join(', ')}.`}{' '}
+          <a href="#ai-runs">See the AI run</a>
         </p>
       )}
       <div className="itinerary-results">

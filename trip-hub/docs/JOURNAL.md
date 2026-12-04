@@ -68,6 +68,7 @@ available or infer unverified historical usage.
 | 2026-12-04 | #15 Gitleaks action v3 (Node 24) | Pinned to the v3.0.0 commit; parent #1 closed on request |
 | 2026-12-04 | Vision model installed | `qwen2.5vl:3b` via `backend\.env`; live synthetic booking image read correctly |
 | 2026-12-04 | #16 Confirm before deleting a trip | Inline confirm with Cancel focused; UI critique P0 (F2) |
+| 2026-12-04 | #17 Trip workspace redesign (Station Wayfinding) | Tabs + hash, navy/signal tokens, day line-and-stop list, sticky map, short welcome; leg labels deferred to #18 |
 
 ## Entries
 
