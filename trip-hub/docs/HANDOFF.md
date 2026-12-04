@@ -16,7 +16,7 @@ Local travel-planning showcase: merge itineraries, review/map places, compare ro
 - Previous environment (Copilot machine, not present in this clone): native `dev.db` at migration 0011 with backups in Copilot session files; approved sample trip 2 (five Paris stops, two fictional bookings, EUR 690); 11 legacy orphan rows preserved. A fresh clone has no `dev.db`; create one with the README native setup.
 
 ## Decisions made
-- Local model: `qwen2.5:7b-instruct` at `http://localhost:11434/v1`; native request timeout 600 seconds (default 120); Ollama context 16384 (user-approved 2026-12-04; about 5.5 GB while loaded). No additional model downloads.
+- Local model: `qwen2.5:7b-instruct` at `http://localhost:11434/v1`; native request timeout 600 seconds (default 120); Ollama context 16384 (user-approved 2026-12-04; about 5.5 GB while loaded). Vision: `qwen2.5vl:3b` (download approved 2026-12-04; 3.3 GB loaded), set via git-ignored `backend\.env` `LLM_VISION_MODEL`. No other model downloads.
 - Seed runs once, preserves existing trips and never recreates a deleted sample. No fabricated model run.
 - Costs use explicit token prices; unknown usage stays null. Native Ollama rates are zero; hardware/electricity costs are not measured.
 - Images are validated, metadata-stripped and uncached; require `LLM_VISION_MODEL`. Routes use 2-8 stops, fixed start/open finish; route selection never saves an itinerary reorder.
@@ -27,12 +27,12 @@ Local travel-planning showcase: merge itineraries, review/map places, compare ro
 - Journal split by month (2026-12-02): `docs/JOURNAL.md` is the index and summary table; entries go to `docs/journal/YYYY-MM.md`.
 
 ## Verified vs not verified
-- 2026-12-04 after #14: backend 217 passed / 3 skips; ruff/format/mypy clean; recorded eval unchanged. Live: restarted Ollama reports context 16384 and received a whole 8,307-token synthetic prompt.
+- 2026-12-04 after #14: backend 217 passed / 3 skips; ruff/format/mypy clean; recorded eval unchanged. Live: restarted Ollama reports context 16384 and received a whole 8,307-token synthetic prompt. Live vision (2026-12-04): a synthetic hotel confirmation PNG through `normalize_booking_image` + `build_vision_llm` + `extract_booking` on `qwen2.5vl:3b` returned dates, code, EUR 420 and type correctly in 20 s, 1 attempt (hotel name split into provider "Synthetica" and destination "Testville").
 - 2026-12-03 after #13: backend 214 passed / 3 skips; ruff/format/mypy clean; recorded eval unchanged. Frontend 51 passed, lint/build clean. Browser e2e (`npm run test:e2e`) 1 passed.
 - This clone (Python 3.14, Node 26), 2026-12-02 at `d0510fb`: backend 198 passed / 3 opt-in skips; ruff/format/mypy clean; recorded eval gate passed (extraction .972, geocode .868, merge .915, schema 1.000). Frontend 41 passed, lint/build clean (unchanged since the audit baseline).
 - Upstream [hosted CI 46483495432](https://github.com/BengChee/AI-learning/actions/runs/46483495432) at `3a852c1` passed all jobs. Fork CI green at `13d0315` (see Current state).
 - Earlier, on the previous environment: real-provider API flow passed in 538.38 seconds; SQLite integrity, migration rehearsal and Gitleaks scans passed (details in the journal).
-- Branch protection on fork `master` (2026-12-03): the four CI jobs are required checks; admins bypass, so direct pushes still work; force pushes and deletion blocked. Not verified: CI on a pull request, live vision, Docker locally, full human gold/location review, video playback, release sign-off.
+- Branch protection on fork `master` (2026-12-03): the four CI jobs are required checks; admins bypass, so direct pushes still work; force pushes and deletion blocked. Not verified: CI on a pull request, vision through the browser upload, Docker locally, full human gold/location review, video playback, release sign-off.
 
 ## Commands
 - Backend (`trip-hub\backend`): `.\.venv\Scripts\pytest -q`; `.\.venv\Scripts\ruff check .`; `.\.venv\Scripts\ruff format --check .`; `.\.venv\Scripts\mypy .`; `.\.venv\Scripts\python -m evals.run --recorded --check`.
@@ -51,7 +51,7 @@ Local travel-planning showcase: merge itineraries, review/map places, compare ro
 ## Next steps
 1. Fork parent #1 closed by the owner's request (2026-12-04). Gitleaks action moved to v3.0.0 (Node 24, fork #15, owner-approved CI change).
 2. Optional: measure saved-place matching in the eval (needs new gold cases; gold-label changes need approval).
-3. Remaining gates, separately: live vision, human gold/location review, demo video. Keep legacy orphan recovery deferred unless explicitly authorized.
+3. Remaining gates, separately: vision through the browser upload, human gold/location review, demo video. Keep legacy orphan recovery deferred unless explicitly authorized.
 
 ## Rules to follow
 - The repository `CLAUDE.md` is authoritative: skill routing per job, regression first, journal with **Skills used**, ask before schema/dependency/CI/gold-label changes, no push without explicit approval in the current conversation.
