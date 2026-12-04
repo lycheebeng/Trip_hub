@@ -8,6 +8,7 @@ import {
   type ImportRun,
   type Place,
 } from '../api/imports'
+import type { Leg } from '../api/transport'
 import type { Trip } from '../api/trips'
 import PlaceList from '../components/PlaceList'
 
@@ -25,8 +26,10 @@ export default function Import({
   trip,
   onPlacesChange,
   onImported,
+  legs,
 }: {
   trip: Trip
+  legs?: Leg[]
   onPlacesChange?: (places: Place[]) => void
   onImported?: () => void
 }) {
@@ -156,6 +159,7 @@ export default function Import({
       <div className="itinerary-results">
         <PlaceList
           places={places}
+          legs={legs}
           alreadyInTripIds={new Set(lastImported.filter((p) => p.outcome === 'existing').map((p) => p.id))}
           onResolve={handleResolve}
           onDelete={handleDelete}

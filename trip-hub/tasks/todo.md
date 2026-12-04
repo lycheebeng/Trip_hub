@@ -148,10 +148,10 @@ Plan: `plan.md` · Spec: `../SPEC.md`
 - [x] Docker/Compose/PostgreSQL seed, migrations and cascade smoke, including container checks: passed in hosted CI run [46483495432](https://github.com/BengChee/AI-learning/actions/runs/46483495432) at `3a852c1`. Docker remains unavailable locally; no machine-wide installation.
 - [x] Hosted GitHub Actions green: backend, frontend, Compose and secrets jobs all passed in run 46483495432, verified 2026-12-01.
 - [x] Required branch-protection checks (2026-12-03, fork `master`): backend, frontend, compose and secrets required; admins may bypass (user choice); force pushes and deletion blocked.
-- [ ] Live vision extraction. Requires an installed vision model; additional model downloads were declined.
+- [x] Live vision extraction (2026-12-04): `qwen2.5vl:3b` installed via `backend\.env`; a synthetic booking image was read correctly.
 - [x] Human sample walkthrough (2026-12-01): itinerary/map/pins/responsive layout, route ranking/selection/reset, and booking details/EUR 690 expense presentation passed. This did not cover a new import or establish model quality.
 - [ ] Full human review of gold labels, flagged places and release readiness. The user accepts disclosed evaluation limitations for the local demo only; no gold-label edits or release approval.
-- [ ] Human video review: the user could not play `docs/demo.webm` and chose to skip it. Deferred, not passed.
+- [x] ~~Human video review~~: dropped by the user on 2026-12-04 (not needed). Not passed.
 - [x] Native data-integrity safeguards (2026-12-01): reproduced missing cascades/stale-place inheritance; enabled SQLite foreign keys per application connection and added migration 0009 for non-reusing trip IDs above all orphan references. Backend 175 passed / 3 opt-in skips; lint/format/types and isolated browser workflow passed. Rehearsed and applied locally after a verified backup, preserving every row in all eight application tables and all 11 existing orphan rows. API restarted; sample remains five Paris stops, two bookings and EUR 690.
 - [ ] Legacy orphan recovery: preserved unchanged by explicit user decision. Any restoration, reassignment or deletion needs separate approval; preventive safeguards do not recover historical trip metadata.
 
@@ -228,3 +228,10 @@ Each slice starts with a failing test (`mattpocock-skills:tdd`). Verify each one
 
 #### Checkpoint C: complete
 - [x] All spec success criteria met; the commit is local; no push without approval. _(backend pytest: 1 environmental failure from the local `.env`, see journal)_
+
+### #18 Leg labels on the Plan list (fork #18, spec `SPEC-leg-labels.md`)
+- [x] **1. PlaceList shows leg labels** (S) · Files: `components/PlaceList.tsx`, `PlaceList.test.tsx`, `App.css`
+  - "mode · N min" at the foot of a stop with a leg to the next same-day stop; none for missing legs or across days.
+- [x] **2. Wire legs from Getting around** (S) · Files: `components/GettingAround.tsx`, `pages/Trip.tsx`, `pages/Import.tsx`, `Trip.test.tsx`
+  - Itinerary-order legs reach the Plan list without a second fetch; a selected route does not change them.
+- [x] **3. Finish**: frontend gates and Playwright flow green; journal; one commit `Fixes #18`.

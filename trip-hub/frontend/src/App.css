@@ -73,6 +73,8 @@
 .place-heading { display: flex; align-items: center; gap: 0.5rem; justify-content: space-between; }
 .place-heading strong { min-width: 0; overflow-wrap: anywhere; font-size: 0.875rem; }
 .place-heading button { padding: 0.5rem; font-size: 0.75rem; flex: none; }
+/* The leg leaving this stop, read along the rail below it. */
+.leg-label { margin: 0; color: var(--muted); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
 .candidate-choices { display: grid; gap: 0.5rem; }
 .candidate-choices button { justify-content: start; text-align: left; overflow-wrap: anywhere; }
 .map-panel { position: sticky; top: 1rem; }

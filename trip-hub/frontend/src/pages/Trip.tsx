@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import type { Place } from '../api/imports'
+import type { Leg } from '../api/transport'
 import type { Trip as TripType } from '../api/trips'
 import GettingAround from '../components/GettingAround'
 import RoutePlanner, { type RouteSelection } from '../components/RoutePlanner'
@@ -16,6 +17,8 @@ const tabInHash = () => TABS.find(([id]) => window.location.hash === `#${id}`)?.
 export default function Trip({ trip }: { trip: TripType }) {
   // Lifting state up: Import owns the place list and reports changes so the map stays in sync.
   const [places, setPlaces] = useState<Place[]>([])
+  // Itinerary legs from Getting around, valid only for the place list they were loaded for.
+  const [itinerary, setItinerary] = useState<{ placesKey: string; legs: Leg[] } | null>(null)
   const [runVersion, setRunVersion] = useState(0)
   const [bookingVersion, setBookingVersion] = useState(0)
   const [selection, setSelection] = useState<{
@@ -36,7 +39,8 @@ export default function Trip({ trip }: { trip: TripType }) {
   const activeRoute = selection?.tripId === trip.id && selection.places === places ? selection.route : null
   const reviewCount = places.filter((p) => p.status !== 'ok' || p.day_conflict).length
   // Remount transport when its inputs change so old legs never appear under a new route.
-  const transportKey = JSON.stringify([trip.id, places.map(p => [p.id, p.lat, p.lng, p.day]), activeRoute])
+  const placesKey = JSON.stringify([trip.id, places.map(p => [p.id, p.lat, p.lng, p.day])])
+  const transportKey = JSON.stringify([placesKey, activeRoute])
 
   function openTab(id: Tab) {
     setTab(id)
@@ -78,7 +82,11 @@ export default function Trip({ trip }: { trip: TripType }) {
       {panel('plan', <>
         <div className="trip-planning-grid">
           <div className="plan-column">
-            <Import trip={trip} onPlacesChange={setPlaces} onImported={() => setRunVersion(n => n + 1)} />
+            <Import
+              trip={trip} onPlacesChange={setPlaces}
+              legs={itinerary?.placesKey === placesKey ? itinerary.legs : []}
+              onImported={() => setRunVersion(n => n + 1)}
+            />
             <RoutePlanner
               tripId={trip.id} places={places} selectedRoute={activeRoute}
               onRouteSelect={route => setSelection(route ? { tripId: trip.id, places, route } : null)}
@@ -89,7 +97,9 @@ export default function Trip({ trip }: { trip: TripType }) {
                   <button type="button" className="secondary" onClick={() => setSelection(null)}>Use itinerary order</button>
                 </div>
               )}
-              <GettingAround key={transportKey} tripId={trip.id} places={places} route={activeRoute} />
+              <GettingAround key={transportKey} tripId={trip.id} places={places} route={activeRoute}
+                onLegs={legs => setItinerary({ placesKey, legs })}
+              />
             </section>
           </div>
           {/* Leaflet measures a hidden container as 0x0, so the map mounts only while Plan is open. */}

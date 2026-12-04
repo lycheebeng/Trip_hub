@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Place } from '../api/imports'
 import { listLegs, type Leg } from '../api/transport'
 import Legs from './Legs'
@@ -10,14 +10,19 @@ type TransportState =
   | { status: 'error'; message: string }
 
 export default function GettingAround({
-  tripId, places, route,
+  tripId, places, route, onLegs,
 }: {
   tripId: number
   places: Place[]
   route: RouteSelection | null
+  // Receives the itinerary-order legs so the Plan list can label them without a second fetch.
+  onLegs?: (legs: Leg[]) => void
 }) {
   const [state, setState] = useState<TransportState>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
+  // Latest callback without refetching when the parent re-renders with a new function.
+  const onLegsRef = useRef(onLegs)
+  useEffect(() => { onLegsRef.current = onLegs })
   const canRoute = places.filter(p => p.lat !== null && p.lng !== null).length >= 2
   const description = route
     ? `Following Route ${route.rank}. Transport is recommended for each leg; route rankings remain driving-only.`
@@ -28,7 +33,9 @@ export default function GettingAround({
     const controller = new AbortController()
     listLegs(tripId, route?.placeIds, controller.signal)
       .then(legs => {
-        if (!controller.signal.aborted) setState({ status: 'ready', legs })
+        if (controller.signal.aborted) return
+        setState({ status: 'ready', legs })
+        if (!route) onLegsRef.current?.(legs)
       })
       .catch(err => {
         if (!controller.signal.aborted) {

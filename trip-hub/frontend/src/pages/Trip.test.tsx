@@ -33,8 +33,11 @@ function legs(order: number[]): Leg[] {
   }))
 }
 
-function mockApi(onLegs: (ids: number[], signal?: AbortSignal | null) => Promise<Response> = async ids => json(legs(ids))) {
-  let savedPlaces = [...places]
+function mockApi(
+  onLegs: (ids: number[], signal?: AbortSignal | null) => Promise<Response> = async ids => json(legs(ids)),
+  tripPlaces = places,
+) {
+  let savedPlaces = [...tripPlaces]
   const request = vi.fn(async (url: string, init?: RequestInit) => {
     const parsed = new URL(url)
     if (init?.method === 'DELETE') {
@@ -76,6 +79,19 @@ afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
   history.replaceState(null, '', '/')
+})
+
+it('labels the Plan list with itinerary legs, and keeps them when a route is selected', async () => {
+  mockApi(undefined, places.map(p => ({ ...p, day: 1 })))
+  render(<Trip trip={trip} />)
+  const itinerary = ['To B: walk · 10 min', 'To C: cycle · 10 min', 'To D: walk · 10 min']
+  const labels = () => screen.queryAllByText(/ · \d+ min$/).map(n => n.textContent)
+
+  await vi.waitFor(() => expect(labels()).toEqual(itinerary))
+  await findRoutes()
+  await userEvent.setup().click(screen.getByRole('button', { name: 'Show transport for Route 1' }))
+  await screen.findByText(/Following Route 1/)
+  expect(labels()).toEqual(itinerary)
 })
 
 it('shows the trip as tabs, Plan first, and switches panels and the hash on click', async () => {

@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { Place } from '../api/imports'
+import type { Leg } from '../api/transport'
 import { dayColor } from '../dayColors'
 import PlaceList from './PlaceList'
 
@@ -20,7 +21,31 @@ const base: Place = {
   provenance: [{ source_id: 'a', name: 'Central Station', day: 1 }],
 }
 
+const stop = (id: number, name: string, day: number): Place =>
+  ({ ...base, id, name, day, status: 'ok', lat: 48.85, lng: 2.35, candidates: [] })
+const leg = (from: number, to: number, mode: string | null, seconds: number): Leg => ({
+  from_place_id: from, to_place_id: to, recommended: mode, rationale: '',
+  options: [{ mode: mode ?? 'walk', distance_m: 1000, duration_s: seconds, cost: 0, cost_high: null, currency: 'EUR', approximate: false }],
+})
+
 describe('PlaceList', () => {
+  it('labels each leg with its recommended mode and time, in itinerary order', () => {
+    const places = [stop(1, 'Eiffel Tower', 1), stop(2, 'Louvre', 1), stop(3, 'Notre-Dame', 1), stop(4, 'Versailles', 2), stop(5, 'Trianon', 2)]
+    // Out of order on purpose; 3→4 crosses a day and 4→5 has no recommendation, so neither shows.
+    const legs = [leg(2, 3, 'walk', 900), leg(1, 2, 'cycle', 540), leg(3, 4, 'drive', 2400), leg(4, 5, null, 60)]
+    render(<PlaceList places={places} legs={legs} onResolve={vi.fn()} onDelete={vi.fn()} />)
+
+    expect(screen.getAllByText(/ · \d+ min$/).map((n) => n.textContent)).toEqual([
+      'To Louvre: cycle · 9 min',
+      'To Notre-Dame: walk · 15 min',
+    ])
+  })
+
+  it('shows no leg labels when there are no legs', () => {
+    render(<PlaceList places={[stop(1, 'Eiffel Tower', 1), stop(2, 'Louvre', 1)]} onResolve={vi.fn()} onDelete={vi.fn()} />)
+    expect(screen.queryAllByText(/ · \d+ min$/)).toEqual([])
+  })
+
   it('reports which candidate the user picked', async () => {
     const onResolve = vi.fn()
     render(<PlaceList places={[base]} onResolve={onResolve} onDelete={vi.fn()} />)

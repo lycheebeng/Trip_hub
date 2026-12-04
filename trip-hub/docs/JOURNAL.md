@@ -71,6 +71,7 @@ available or infer unverified historical usage.
 | 2026-12-04 | #17 Trip workspace redesign (Station Wayfinding) | Tabs + hash, navy/signal tokens, day line-and-stop list, sticky map, short welcome; leg labels deferred to #18 |
 | 2026-12-04 | #19 Vision test leaked local .env | Test sets `llm_vision_model=""` itself; pytest green with or without `.env` |
 | 2026-12-04 | #17 follow-up: CI e2e after tabs | Playwright flow opens each tab before checking it; passes locally |
+| 2026-12-04 | #18 Leg labels on the Plan list | Stops show "mode · N min" to the next same-day stop from Getting around's legs; no second fetch |
 
 ## Entries
 
